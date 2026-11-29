@@ -24,7 +24,7 @@ platforms: [linux]
 ## Иерархия источников (менять в этом порядке)
 
 0. `AGENTS.md` в корне репозитория — входной файл, harness грузит его сам: порядок чтения, flow, rules, паттерн оркестрации.
-1. `openspec/specs/{pipeline,artifacts,qa-pipeline}` — правила конвейера. Проверка после любого изменения: `openspec validate --all --strict`. CLI живет в npm-глобале поверх инструментов Hermes — после обновления Hermes/нод-тулз он пропадает вместе с каталогом: проверять `openspec --version` перед воротами и ставить заново `npm install -g @fission-ai/openspec@1.13.0` (одна команда, минуты).
+1. `openspec/specs/{pipeline,artifacts,qa-pipeline}` — правила конвейера. Проверка после любого изменения: `openspec validate --all --strict`. CLI живет в npm-глобале поверх инструментов Hermes — после обновления Hermes/нод-тулз он пропадает вместе с каталогом: проверять `openspec --version` перед воротами и ставить заново `npm install -g @fission-ai/openspec@2.1.0` (одна команда, минуты).
 2. `contracts/artifact_contract.md` — контракты 1–7: условия входа/выхода артефактов между ролями; контракт 7 — архивация change в master-spec.
 3. `agents/*.md` — системные промпты ролей. Единая анатомия: Роль → Режим запуска → Скиллы (таблица «какой и когда грузить») → Вход → Выход → Границы → Эскалация. Реестр — `agents/README.md`.
 4. `skills/*/SKILL.md` — процедуры по гайду Anthropic: description = триггер загрузки, imperative form, объяснять «почему», раздел «Ошибки» с механизмами, а не запретами.

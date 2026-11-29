@@ -164,7 +164,7 @@ def test_check_env_openspec_required_pi_optional(bootstrap_env, monkeypatch, tmp
     def fake(cmd):
         if cmd[0] in missing:
             return 127, ""
-        return 0, f"{cmd[0]} 1.14.0"
+        return 0, f"{cmd[0]} 2.1.0"
 
     monkeypatch.setattr(fb, "_run", fake)
     assert fb.check_env() is False

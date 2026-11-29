@@ -124,7 +124,7 @@ Qwen Coder, подключаются точечно, на
 | git | ≥ 2.40 | версии, PR, аудит-след |
 | Python | ≥ 3.10 (CI — 3.12), скрипты — только stdlib | ворота и утилиты |
 | pytest | актуальный | сьют фабрики |
-| [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec) | 1.14.0 (`npm i -g @fission-ai/openspec@1.14.0`) | формат спек и `validate --strict` |
+| [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec) | 2.1.0 (`npm i -g @fission-ai/openspec@2.1.0`) | формат спек и `validate --strict` |
 | Node.js + npm | для OpenSpec CLI и Pi | проверяется bootstrap |
 | [Pi](https://pi.dev) | `npm i -g @earendil-works/pi-coding-agent` + ключ провайдера | исполнитель ролей |
 | Оркестратор ПМ | Hermes Agent или другой кодагент | диалог с Заказчиком, запуск раннера |

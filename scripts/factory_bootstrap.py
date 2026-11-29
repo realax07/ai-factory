@@ -59,7 +59,7 @@ ARCHIVE_DIR = STATE / "session-archive"
 # Эталон guard'а (J64.10): раннер берет его прямо из репо; копия в
 # <PI_AGENT_DIR>/extensions — только для ручных запусков pi по README паков.
 ZONE_GUARD_SRC = FACTORY / "skills" / "pm-factory" / "pi" / "zone-guard.ts"
-OPENSPEC_VERSION = "1.14.0"  # README «Требования»
+OPENSPEC_VERSION = "2.1.0"  # README «Требования»
 # Записи системного crontab, которые ставил bootstrap до политики кронов
 # 2026-10-23 (*/2 session_watchdog, */5 delegate_watchdog мимо Hermes).
 LEGACY_CRON_MARKERS = ("session_watchdog.py", "delegate_watchdog.py")
