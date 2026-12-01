@@ -11,7 +11,7 @@ Usage:
 Что устанавливается (списки — COPY_FILES, FLOW_CONTROL_FILES, SKILL_DIRS,
 MKDIRS ниже; они и есть источник правды):
   - ворота и утилиты проекта: flow_check, pr_validate, pm_bounds_check,
-    flow_preflight, delegate_gate, вотчдоги, codegraph, smoke_static,
+    flow_preflight, delegate_gate, вотчдоги, smoke_static,
     session_archive, session_worktree.sh, check_auth_timing, factory_paths
     (пути машины, J64.5), impact_rules.json (J58);
   - копии ядра Flow Control: flow_state, flow_transition, session_check,
@@ -305,7 +305,6 @@ COPY_FILES = [
     "scripts/factory_paths.py",  # J64.5: пути машины — импортируют скрипты ниже
     "scripts/flow_check.py",
     "scripts/pr_validate.py",
-    "scripts/codegraph.py",
     "scripts/smoke_static.py",
     "scripts/session_archive.py",
     "scripts/session_worktree.sh",
