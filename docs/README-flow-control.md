@@ -339,7 +339,6 @@ QA-контура через раннер на настоящих воротах
 | `ruleset_check.py` | Заказчик/ПМ, RUNBOOK аварийного merge (J64.9) | manual (read-only) | Ruleset main в боевом состоянии: active, bypass никому, PR-only, без force-push, обязательные `test-flow-control` и `flow`; процедура — `docs/runbook-emergency-merge.md` |
 | `state_backup.py` | крон `state-backup` + ПМ/Заказчик при переносе | manual/cron | Бэкап state движка (`backup`, ротация), `list`, `restore` (прежний state откладывается, активные сессии — отказ без `--force`, архив проверяется); RUNBOOK — `docs/runbook-factory-move.md` |
 | `check_mirrors.py` | CI/вручную (АУД-4, Н22) | detect | sha256-сверка копий фабричных скриптов в проектах с эталоном фабрики |
-| `codegraph.py` | dev/ПМ, артефакт репо (E14) | manual | Граф зависимостей кода (backend AST + frontend ES-imports, stdlib) |
 | `smoke_static.py` | post-deploy (E10) | manual | Смоук отдачи статики: ссылки шаблонов vs диск vs прод-URL (DEF-002) |
 | `check_auth_timing.py` | QA/dev на backend проекта (F5) | manual | Timing-safety аутентификации: bcrypt, dummy-проверки, нет прямых сравнений секретов |
 | `factory_bootstrap.py` | разово на новой машине | manual | Установка фабрики: окружение (git, node/npm, OpenSpec, pytest, Pi), state + режим ворот (файл flow_mode.py), zone-guard Pi, обертки кронов Hermes (системный crontab не правит), приемка — сьют фабрики |
