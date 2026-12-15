@@ -50,3 +50,4 @@
 ## Возврат
 
 Замечание №1 (major) — доработка тем же dev: фикс `_validate_budget` (+ защита ветки `_validate_target`), две негативные фикстуры, повторный прогон SLA-набора и flow_check; затем ревью review-impl-002 (NNN+1, append-only). Minor №2–4 можно закрыть в том же цикле или согласовать с ПМ как осознанные.
+Reviewer-Delegation: deleg-1ef41625b38945e8
