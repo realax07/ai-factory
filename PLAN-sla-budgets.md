@@ -1,0 +1,97 @@
+# PLAN-sla-budgets: SLA-бюджеты как машинный артефакт конвейера
+
+**Флоу: 4** (обслуживание фабрики; прецедент PLAN-executor-swap-skill). Код движка
+ворот меняется адресно (новые структурные проверки flow_check), модель зон/делегаций не меняется.
+
+## Решения Заказчика (2026-12-08, дословно)
+
+- «Меня интересует чтобы в новых фабриках или при апдейтах были именно гарантии перехода на pi агентов, а не delegate task» → констатировано существующим MODEL_ENFORCE/executor_watchdog/раннером, new change не требуется.
+- «может нам добавить архитектору контекст касаемо SLA сервиса… p99 95 и прочее» → промпты БА/СА/архитектора дополнены (коммит 0830b9b, в этой ветке).
+- «Подумай только хорошенько, какие SLA заложить и как их держать. Возможно это не .md а что то более статичное» → механизм ниже; числа не заводятся в фабрике.
+- «Мы фабрику тюним. Там разные проекты могут быть и разные SLA. Не надо завязываться на текущие проекты» → generic-механизм, дефолтных чисел нет.
+- Гарантии: (1) SLA учитывался в проектировании; (2) ревью change-пакета на предмет SLA; (3) НТ опционален — доказательные уровни. → «давай».
+
+## Цель
+
+SLA-бюджеты проекта — машинный артефакт (JSON-данные, не проза), который
+(а) гарантируется учтенным в проектировании, (б) гарантированно ревьюится
+архитектором, (в) честно маркируется по доказательному уровню. Фабрика
+поставляет схему, шаблон, prober и ворота; числа живут только в проектах
+и приходят от Заказчика через БА.
+
+## Состав
+
+1. **Схема `sla-budgets/1` + шаблон `templates/sla.budgets.template.json`**
+   (factory_init копирует в `<target>/ops/sla/budgets.json` при `--with-sla`).
+   Сервисы: id, probe (type http/tcp, url/host, timeout), metrics
+   (availability %/window, latency_p95/p99_ms, throughput, queue_ready_p95_s,
+   backup_rpo_h, rto_min), alerts (consecutive_failures, channel), и
+   **validation tier на каждом бюджете**: `probe` | `ci-smoke` | `drill` |
+   `loadtest` | `declared`. Схема отсекает несоответствия (availability —
+   только probe; RPO — только drill; латентность — probe/ci-smoke/loadtest).
+   Никаких дефолтных чисел: без явного target схему валидатор отклоняет.
+2. **`scripts/sla_prober.py`** (stdlib-only, generic): читает budgets.json
+   проекта → HTTP/TCP пробы → rolling-хранилище (SQLite/JSONL, 90 дней) →
+   подкоманды `run` (один цикл проб — для cron) и `report` (uptime/перцентили
+   за окно, выход 1 при нарушении бюджета — для алертов).
+3. **Ворота flow_check (структурные, в стиле existing rules)**:
+   - `SLA_BUDGETS_INVALID`: ops/sla/budgets.json есть, но не по схеме/без target → FLOW-ERROR.
+   - `SLA_SECTION_MISSING`: пересечение «сервисы impact.md × сервисы budgets.json»
+     непусто, а в design.md пакета нет блока `## SLA` с трассировкой бюджетов
+     (ID + статус `соблюдается/конфликт/не применим`) → FLOW-ERROR. Конфликт со
+     статусом «пересмотр SLA» без правки budgets.json в диффе пакета → FLOW-ERROR.
+   - `SLA_REVIEW_MISSING`: пакет в SLA-условии (гейт выше), а в
+     code-reviews/<change-id>/review-NNN-architecture.md нет строки
+     `SLA: проверено|конфликт — <решение>|n/a` → FLOW-ERROR.
+   - Пустой/отсутствующий budgets.json → все SLA-ворота no-op (правило fallback-корпуса, I3).
+4. **factory_init**: шаг установки каркаса (шаблон + prober), включение
+   sla_prober в COPY_FILES; README фабрики — строка в таблицу артефактов.
+5. **Док-волна**: docs/guides/sla-budgets.md (кратко: как заводить числа,
+   tier-модель, как гонять prober/cron), README-таблица.
+
+## Негативные фиксчуры (обязательны, уроки J10/I3)
+
+- budgets.json без target / битый tier / availability с tier=declared → SLA_BUDGETS_INVALID.
+- impact затрагивает сервис с бюджетами, design без `## SLA` → SLA_SECTION_MISSING;
+  design с `## SLA`, но без ID затронутых бюджетов → тоже.
+- Статус «конфликт → пересмотр SLA», дифф не трогает budgets.json → FLOW-ERROR.
+- review-файл без `SLA:` строки при активном SLA-условии → SLA_REVIEW_MISSING.
+- Проект без budgets.json → все ворота молчат (зеленый прогон обоих реальных репо
+  до негативной фикстуры — калибровка ложных срабатываний).
+
+## Ничего не делаем
+
+- Нагрузочное тестирование НЕ встраивается в ворота как обязательное: tier
+  `loadtest` — явный выбор проекта; при нем гейт требует наличия сценария НТ в
+  тестах (файл), но фабрика не поставляет генератор нагрузки.
+- Числа SLA в фабрике не появляются ни в каком виде.
+- Контентных эвристик «хороший ли SLA-блок» — только структурные проверки.
+
+```yaml
+pipeline:
+  package: sla-budgets-1
+  flow: 4
+  gate_env_strip: []
+  stages:
+    - id: spec
+      run: pi:sa
+      task: >-
+        change-пакет sla-budgets-1: proposal, дельта спеки (домен artifacts:
+        артефакт ops/sla/budgets.json, схема sla-budgets/1, validation-tier
+        модель), design (гейты SLA_SECTION_MISSING/SLA_REVIEW_MISSING/
+        SLA_BUDGETS_INVALID, формат блока ## SLA и строки SLA: в
+        review-NNN-architecture.md), tasks; impact.md; бюджеты: service probe x
+        metrics x alerts, tier на каждом бюджете, без дефолтных чисел
+    - id: flow-gate
+      run: gate:python3 scripts/flow_check.py
+    - id: arch-review
+      run: pi:architect
+    - id: impl
+      run: pi:dev
+    - id: flow-gate-2
+      run: gate:python3 scripts/flow_check.py
+    - id: review-code
+      run: pi:code-reviewer
+    - id: pm-accept
+      run: hermes:pm
+```
