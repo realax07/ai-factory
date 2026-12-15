@@ -47,6 +47,14 @@
 - **WHEN** валидатор схемы выполняет проверку
 - **THEN** файл валиден
 
+#### Scenario: RPO с tier вне drill отклонен
+- **GIVEN** бюджет метрики `backup_rpo_h` несет tier вне матрицы (например,
+  `declared`) и target в часах
+- **WHEN** валидатор схемы выполняет проверку
+- **THEN** файл невалиден с проблемой вида «метрика backup_rpo_h не сочетается
+  с tier declared (матрица design D2: допустимо drill)» — RPO доказуем только
+  разбором восстановительного drill
+
 #### Scenario: tier probe на неизмеряемой пробой метрике отклонен
 - **GIVEN** бюджет метрики `throughput` несет tier `probe`
 - **WHEN** валидатор схемы выполняет проверку
@@ -64,11 +72,12 @@
 ### Requirement: Шаблон SLA-бюджетов и установка каркаса (FR-4)
 
 `templates/sla.budgets.template.json` MUST отражать схему `sla-budgets/1` с target =
-null (чисел SLA в фабрике нет). `factory_init --with-sla` MUST копировать шаблон в
+null. `factory_init --with-sla` MUST копировать шаблон в
 `<target>/ops/sla/budgets.json` и ставить валидатор и prober; без флага SLA-файлы
-не ставятся. Повторный прогон (вкл. `--force`) MUST NOT перезаписывать budgets.json
-с числами Заказчика: файл есть → skip, скрипты обновляются. Незаполненный шаблон
-валидацию не проходит: гейты красны до заведения чисел или удаления файла.
+не ставятся. Повторный прогон (вкл. `--force`) MUST NOT перезаписывать budgets.json:
+файл есть → skip, скрипты обновляются. Шаг factory.lock (J65.7) MUST NOT проваливать
+установку при недоступной git-точке (WARNING). Незаполненный шаблон валидацию не
+проходит.
 
 #### Scenario: Установка каркаса по --with-sla
 - **GIVEN** factory_init запущен с `--with-sla` на целевой проект
@@ -95,6 +104,15 @@ null (чисел SLA в фабрике нет). `factory_init --with-sla` MUST �
 - **WHEN** установка завершается
 - **THEN** в целевом проекте нет `ops/sla/budgets.json`, `sla_budgets.py`,
   `sla_prober.py`
+
+#### Scenario: Нет git-точки фабрики — lock не записан, установка не проваливается
+- **GIVEN** factory_init запущен с `--with-sla` из клона фабрики, где git-точку
+  для lock определить нельзя (нет HEAD, нет ссылки main или HEAD не влит в main)
+- **WHEN** установка завершается
+- **THEN** каркас SLA установлен (`<target>/ops/sla/budgets.json` равен шаблону,
+  `sla_budgets.py` и `sla_prober.py` в `scripts/` проекта), `factory.lock` не
+  записан, в stdout строка вида `FACTORY-INIT WARNING: factory.lock не записан:
+  …`; установка не провалена шагом lock
 
 ### Requirement: Prober: сбор проб и отчетность (FR-5)
 

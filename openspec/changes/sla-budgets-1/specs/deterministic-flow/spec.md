@@ -34,6 +34,23 @@ SLA-проверок (в т.ч. при чужой schema); неразбирае�
 - **THEN** все SLA-проверки молчат, ошибки нет (fallback I3 приоритетнее
   валидации схемы)
 
+#### Scenario: Чужая schema при непустом services — FLOW-ERROR
+- **GIVEN** budgets.json существует, `schema` — чужая (`other/9`), при этом
+  `services` непустой (сервис `api` со схемно-валидным бюджетом — триггер
+  только чужая schema)
+- **WHEN** flow_check выполняется на репозитории
+- **THEN** фиксируется FLOW-ERROR `SLA_BUDGETS_INVALID` с проблемой вида
+  «schema 'other/9' — ожидалась 'sla-budgets/1'»: непустой `services` отключает
+  fallback I3, валидация схемы выполняется и отвергает чужую schema
+
+#### Scenario: Неразбираемый JSON — FLOW-ERROR, fallback не активирует
+- **GIVEN** budgets.json существует, но не разбирается как JSON (синтаксическая
+  ошибка, обрезанный файл)
+- **WHEN** flow_check выполняется на репозитории
+- **THEN** фиксируется FLOW-ERROR `SLA_BUDGETS_INVALID` с причиной разбора:
+  неразбираемый JSON fallback I3 не активирует — отсутствие сервисов установить
+  нельзя, молчаливый PASS запрещен (fail-closed, NFR-5)
+
 ### Requirement: Ворота SLA_SECTION_MISSING (FR-7)
 
 Если в impact.md активного пакета упоминается сервис из budgets.json, design.md
@@ -69,6 +86,15 @@ SLA-проверок (в т.ч. при чужой schema); неразбирае�
   изменение `ops/sla/budgets.json`
 - **WHEN** flow_check выполняется на репозитории
 - **THEN** ошибки нет, пакет проходит ворота
+
+#### Scenario: База сравнения недоступна — fail-closed FLOW-ERROR
+- **GIVEN** в блоке `## SLA` бюджет помечен «конфликт», а базу сравнения диффа
+  определить нельзя: git недоступен или `git merge-base HEAD origin/main` не
+  определил базу (например, нет origin/main)
+- **WHEN** flow_check выполняется на репозитории
+- **THEN** фиксируется FLOW-ERROR `SLA_SECTION_MISSING` с честной причиной
+  («дифф не проверяем: …»): неопределимое состояние не проходит молчаливым
+  PASS (fail-closed, NFR-5)
 
 #### Scenario: Нет пересечения сервисов
 - **GIVEN** impact.md пакета не упоминает ни один id сервисов budgets.json
