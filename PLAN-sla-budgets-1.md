@@ -104,7 +104,21 @@ pipeline:
     - id: regress-final
       run: pi:regress-runner
       task: flowctl regress --change sla-budgets-1 --final --timeout 1800 (артефакт test-model/regress/sla-budgets-1/regress-final.md)
-    - id: pm-accept
+    - id: spec-delta
+      run: pi:sa
+      task: мини-дельта спеки sla-budgets-1 (BL-SLA-01) — добавить сценарии MUST-веток: чужая schema + непустой services → SLA_BUDGETS_INVALID; неразбираемый JSON → SLA_BUDGETS_INVALID; нет git → fail-closed (factory_init lock WARNING, init не проваливается); RPO вне drill → отказ валидатора; scenariosGiven/Then по канону
+    - id: flow-gate-4
+      run: gate:python3 scripts/flow_check.py .
+    - id: qa-trace
+      run: pi:qa-case-author
+      task: поднять трассировки TC-SLA-028/029 до Scenario уровня (сценарии из мини-дельты); test-model/new/ → ревью итерация 005
+    - id: qa-review-005
+      run: pi:qa-case-reviewer
+      task: ревью трассировок TC-028/029 (диф-граница) → одобрить → перенос в approved/
+    - id: regress-final2
+      run: pi:regress-runner
+      task: flowctl regress --change sla-budgets-1 --final --timeout 1800 (спека менялась — свежесть)
+    - id: pm-accept-2
       run: hermes:pm
 ```
 
