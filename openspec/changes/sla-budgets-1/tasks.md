@@ -4,7 +4,7 @@
 > specs/deterministic-flow) → задачи ниже. Механика гейтов — design D1–D9.
 > Типы работ: [code] [tests] [docs] [infra].
 
-- [x] - [ ] 1.1 [code][tests] Валидатор схемы: `scripts/sla_budgets.py` — `load(path)`,
+- [x] 1.1 [code][tests] Валидатор схемы: `scripts/sla_budgets.py` — `load(path)`,
       `validate(data) -> list[str]` по design D1/D2: словари target по метрикам
       (null/отсутствие = проблема, FR-3), матрица availability→probe, backup_rpo_h→drill,
       latency_p95_ms/latency_p99_ms→probe|ci-smoke|loadtest, tier=probe — только
@@ -40,7 +40,7 @@
       матрица D2 соблюдена, чисел SLA нет — timeout_s/consecutive_failures —
       конфиг проб/алертов, не бюджеты). После размещения ПМом файл 3 skipif-теста
       снимаются автоматически.
-- [x] - [ ] 1.3 [P] [code][tests] Prober `scripts/sla_prober.py` (design D5): CLI
+- [x] 1.3 [P] [code][tests] Prober `scripts/sla_prober.py` (design D5): CLI
       `run [--budgets P] [--store P]` (http GET/tcp connect stdlib, SQLite
       `probes(ts, service, ok, latency_ms)`, ротация 90 дней, exit 0/2),
       `report [--window-days N] [--budgets P] [--store P]` (uptime %, p95/p99,
@@ -96,7 +96,7 @@
       Прогоны: SLA-набор 88 passed/3 skipped; tests/unit 1593 passed/3 skipped;
       flow_check . = OK; openspec validate --strict = 6 passed. Чекбоксы —
       после approve review-impl-002.
-- [x] - [ ] 3.1 [P] [code][infra] `scripts/factory_init.py`: флаг `--with-sla` — копия
+- [x] 3.1 [P] [code][infra] `scripts/factory_init.py`: флаг `--with-sla` — копия
       шаблона в `<target>/ops/sla/budgets.json`, установка `scripts/sla_budgets.py`,
       `scripts/sla_prober.py` (в перечень устанавливаемых файлов); без флага — ничего;
       существующий budgets.json не перезаписывается (включая `--force`) — skip с
