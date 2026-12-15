@@ -1585,6 +1585,11 @@ def gate_abandon(gate: dict, reason: str) -> None:
 
 def commit_stage(worktree: Path, message: str) -> str | None:
     """Коммит принятой стадии в ветку пакета; нечего коммитить → None."""
+    # SESSION.md — gitignored маркер worktree; add с :(exclude) по игнорируемому
+    # пути дает exit 1 (git 2.43) — удаляем физически (файл переживет до cleanup).
+    session_marker = worktree / "SESSION.md"
+    if session_marker.is_file():
+        session_marker.unlink()
     excludes = [f":(exclude){p}" for p in COMMIT_EXCLUDE]
     add = subprocess.run(["git", "-C", str(worktree), "add", "-A", "--", ".",
                           *excludes], capture_output=True, text=True)
