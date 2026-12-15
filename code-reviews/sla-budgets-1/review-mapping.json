@@ -1,8 +1,4 @@
 {
-  "schema": "review-mapping/1",
-  "comment": "Дженерик-имена review-файлов привязаны к задачам (урок J10: flow_check парсит mapping, не регэксп имени)",
-  "mapping": {
-    "review-impl-001.md": ["1.1", "1.3", "3.1"],
-    "review-impl-002.md": ["1.1", "1.3", "3.1"]
-  }
+  "review-001-impl.md": ["1.1", "1.3", "3.1"],
+  "review-002-impl.md": ["1.1", "1.3", "3.1"]
 }
