@@ -94,8 +94,7 @@ pipeline:
       task: ДОРАБОТКА по return review-003-qa-cases.md — файлы в test-model/new/sla-budgets-1/ (возвращены из approved решением ПМ): добавить TC-SLA-028 (чужая schema + непустой services → SLA_BUDGETS_INVALID), TC-SLA-029 (RPO вне матрицы), minors TC-002/006/008; объем 7 Requirements / 29 кейсов; CHK-трассировка rule 6
     - id: qa-review
       run: pi:qa-case-reviewer
-      task: ПОВТОРНОЕ ревью (итерация 004) по диф-границе review-003 → одобрить → перенос в test-model/approved/sla-budgets-1/ (зона ревьюера).
-        Партия (>12, H3 — явный список): test-model/new/sla-budgets-1/TC-SLA-001.md … TC-SLA-029.md — 29 файлов, все TC-SLA-001…029 (см. каталог; доработаны 002/006/008, новые 028/029). Отчет ПМ: commit 24429d4, tests/unit 1596 passed, flow_check OK.
+      task: ПОВТОРНОЕ ревью (итерация 004) по диф-границе review-003 → одобрить → перенос в test-model/approved/sla-budgets-1/ (зона ревьюера). Партия H3: 29 файлов TC-SLA-001..029 в test-model/new/sla-budgets-1/ (доработаны 002/006/008, новые 028/029); верификация ПМ 24429d4, tests/unit 1596 passed, flow_check OK.
     - id: qa-auto
       run: pi:qa-automation
       task: автотесты по approved-кейсам (TC-трассировка; существующие tests/unit/test_sla_* сверить с кейсами, дотянуть покрытие)
@@ -153,3 +152,13 @@ hint: "git config advice.addIgnoredFile false")
 
 ---
 2026-12-15 | волна sla-budgets-1 закрыта | merge 79e5831 | стадии: spec/arch-review/impl/review-code/qa-cases/qa-review/qa-auto/regress-final — все done; regress-final PASS (HEAD f2e4860); manual runs (qa-cases 12:44, qa-review 12:50, regress 13:05) задиспатчены ПМ после STOP-ов — признаны исполненными
+- 2026-12-15T19:02:28Z | stage qa-review | pi:qa-case-reviewer | STOP (git add стадии не выполнен: The following paths are ignored by one of your .gitignore files:
+SESSION.md
+hint: Use -f if you really want to add them.
+hint: Turn this message off by running
+hint: "git config advice.addIgnoredFile false")
+- 2026-12-15T19:06:13Z | stage qa-review | pi:qa-case-reviewer | STOP (git add стадии не выполнен: The following paths are ignored by one of your .gitignore files:
+SESSION.md
+hint: Use -f if you really want to add them.
+hint: Turn this message off by running
+hint: "git config advice.addIgnoredFile false")
