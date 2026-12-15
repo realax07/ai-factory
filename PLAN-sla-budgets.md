@@ -77,7 +77,7 @@ pipeline:
       run: pi:sa
       task: change-пакет sla-budgets-1 (proposal, requirements, research, specs deltas, design, tasks, impact, sdd) — выполнен на f577c87, resume пропустит
     - id: flow-gate
-      run: gate:python3 scripts/flow_check.py
+      run: gate:python3 scripts/flow_check.py .
     - id: arch-review
       run: pi:architect
       task: ревью пакета sla-budgets-1 — ось SLA/NFR + карта, вердикт в test-model/reviews/sla-budgets-1/review-001-architecture.md (строка SLA: обязательна при SLA-условии)
@@ -85,7 +85,7 @@ pipeline:
       run: pi:dev
       task: реализовать задачи tasks.md — шаблон templates/sla.budgets.template.json, scripts/sla_prober.py, factory_init (каркас ops/sla), гейты SLA_* в flow_check, негативные фикстуры, тесты
     - id: flow-gate-2
-      run: gate:python3 scripts/flow_check.py
+      run: gate:python3 scripts/flow_check.py .
     - id: review-code
       run: pi:code-reviewer
       task: ревью диффа стадии impl по осям code-review
@@ -96,3 +96,4 @@ pipeline:
 ## Журнал раннера
 
 - 2026-12-15T08:39:31Z | stage spec | pi:sa | ok
+- 2026-12-15T08:43:52Z | stage flow-gate | gate:python3 scripts/flow_check.py | STOP (gate exit 2)
