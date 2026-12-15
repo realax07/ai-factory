@@ -75,12 +75,12 @@ pipeline:
   stages:
     - id: spec
       run: pi:sa
-      task: change-пакет sla-budgets-1 (proposal, requirements, research, specs deltas, design, tasks, impact, sdd) — выполнен на f577c87, resume пропустит
+      task: ДОРАБОТКА по return review-001-architecture.md (в worktree, M-1..M-4 + m-1/m-2): M-1 ADDED Requirement prober (run/report/exit-коды/ротация 90d) в дельту artifacts + строка sdd §6; M-2 проверку tier=loadtest→файл tests/** назначить гейту SLA_BUDGETS_INVALID (design D6, sdd §3.4, задача 2.1 фикстура); M-3 tier=probe только availability/latency_p95/p99 (D1/D2, валидатор, шаблон, фикстура); M-4 budgets.json не перезаписывается factory_init даже при --force (D3, задача 3.1, фикстура re-run); m-1 пункт tasks на factory-map.html; m-2 фраза приоритета fallback в R1
     - id: flow-gate
       run: gate:python3 scripts/flow_check.py .
     - id: arch-review
       run: pi:architect
-      task: ревью пакета sla-budgets-1 — ось SLA/NFR + карта, вердикт в test-model/reviews/sla-budgets-1/review-001-architecture.md (строка SLA: обязательна при SLA-условии)
+      task: ПОВТОРНОЕ ревью после доработки return — только диф-граница находок review-001 (M-1..M-4, m-1/m-2), вердикт в test-model/reviews/sla-budgets-1/review-002-architecture.md (append-only), строка SLA: обязательна
     - id: impl
       run: pi:dev
       task: реализовать задачи tasks.md — шаблон templates/sla.budgets.template.json, scripts/sla_prober.py, factory_init (каркас ops/sla), гейты SLA_* в flow_check, негативные фикстуры, тесты
@@ -97,3 +97,6 @@ pipeline:
 
 - 2026-12-15T08:39:31Z | stage spec | pi:sa | ok
 - 2026-12-15T08:43:52Z | stage flow-gate | gate:python3 scripts/flow_check.py | STOP (gate exit 2)
+- 2026-12-15T08:46:21Z | stage flow-gate | gate:python3 scripts/flow_check.py . | ok
+- 2026-12-15T08:55:25Z | stage arch-review | pi:architect | ok
+- 2026-12-15T08:55:25Z | stage impl | pi:dev | STOP (ворота входа: flowctl prepare chore_task: DENY (PLAN_RELEASE_MISSING: план релиза не найден (Флоу 4): ни одного из: /home/openclaw/ai-factory-worktrees/pipeline-sla-budgets-1-90a9d05a/PLAN-sla-budgets-1.md (J41/J43.1; правило фабрики: релиз стартует с плана ПМ, СА лишь детализирует; легкий план Флоу 2/4: цель, строка «Флоу: N», зоны записи, критерий приемки); INVALID_GATE: изменение защищенных путей (openspec/changes/sla-budgets-1/tasks.md, contracts/**) требует [pipeline]-маркер в subject (J3; pm_bounds_check; ТЗ 03 п.5)))
