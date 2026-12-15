@@ -44,3 +44,4 @@ Commit: 7d52c9e28f064de6e0402720016ddb462cba28d5
 1. **Задача 1.2:** разместить `templates/sla.budgets.template.json` из `feature/sla-budgets-1/sla.budgets.template.draft.json` (инструкция в feature/sla-budgets-1/README.md; копировать дословно — валидатор на черновике уже верифицирован). 3 skipif-теста снимутся автоматически.
 2. **Задача 2.1:** строка кодов SLA_BUDGETS_INVALID/SLA_SECTION_MISSING/SLA_REVIEW_MISSING в `docs/CHANGELOG-gates.md` — постановка ПМом закрывает критерий задачи.
 3. **Задача 6.1:** arch-review обязан нести строку `SLA: проверено|конфликт — <решение>|n/a` (dogfood R6) — учесть при диспатче архитектора.
+Reviewer-Delegation: deleg-ed045676a95c40b6

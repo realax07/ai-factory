@@ -23,6 +23,7 @@
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -42,10 +43,21 @@ def git_init(target: Path) -> None:
 
 
 def run_init(target: Path, *extra: str) -> subprocess.CompletedProcess:
+    # Graceful-деградация без openspec в CI (канон test_gate_harness): в PATH
+    # подкладывается стаб, печатающий версию — env-проверка init проходит,
+    # J53-семантика («CLI найден») не искажается.
+    env = os.environ.copy()
+    shim = target.parent / "openspec-shim"
+    shim.mkdir(exist_ok=True)
+    exe = shim / "openspec"
+    if not exe.exists():
+        exe.write_text("#!/bin/sh\necho 2.1.0\n", encoding="utf-8")
+        exe.chmod(0o755)
+    env["PATH"] = f"{shim}{os.pathsep}{env['PATH']}"
     return subprocess.run(
         [sys.executable, str(INIT), "--target", str(target),
          "--name", "SLA Test Project", "--skip-plugin", "--skip-crons", *extra],
-        capture_output=True, text=True, timeout=300)
+        capture_output=True, text=True, timeout=300, env=env)
 
 
 def filled_budgets() -> str:
