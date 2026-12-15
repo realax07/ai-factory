@@ -1,0 +1,16 @@
+{
+  "author_delegation": "deleg-4bf68831ffa84d70",
+  "change": "sla-budgets-1",
+  "diff_base": "0b00bbacfb97fed7574cf3f25342098c1685c2b8",
+  "diff_digest": "6b9c5fe07f9af0e6e3fe277e5d22f67d326697aa20b467b9e92d3b19f77d9a23",
+  "project": "ai-factory",
+  "review_path": "/home/openclaw/ai-factory-worktrees/pipeline-sla-budgets-1-90a9d05a/test-model/reviews/sla-budgets-1/review-004-qa-cases.md",
+  "reviewed_commit_sha": "b0ac1a957ed86ea72d3cf16569b921837d3a9bf5",
+  "reviewer_delegation": "deleg-13ddf74d3ff74ca9",
+  "schema_version": "review-provenance/1",
+  "task_ids": [
+    "qa-cases"
+  ],
+  "timestamp": "2026-12-15T12:51:59+00:00",
+  "verdict": "approve"
+}
