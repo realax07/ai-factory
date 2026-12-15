@@ -33,6 +33,13 @@
       Верифицированный черновик содержимого (validate: ровно проблемы
       «target не задан», FR-3/FR-4) — в отчете impl-стадии; тесты 1.2/3.1 —
       skipif до появления файла, снимутся автоматически.
+      > impl 2026-12-15 (dev, цикл 2): templates/** по-прежнему вне зоны dev
+      (zone-guard не обходился); верифицированный черновик передан ПМу ФАЙЛОМ —
+      feature/sla-budgets-1/sla.budgets.template.draft.json + README с инструкцией
+      (валидатор на черновике: ровно 3 проблемы «target не задан», иных нет;
+      матрица D2 соблюдена, чисел SLA нет — timeout_s/consecutive_failures —
+      конфиг проб/алертов, не бюджеты). После размещения ПМом файл 3 skipif-теста
+      снимаются автоматически.
 - [ ] 1.3 [P] [code][tests] Prober `scripts/sla_prober.py` (design D5): CLI
       `run [--budgets P] [--store P]` (http GET/tcp connect stdlib, SQLite
       `probes(ts, service, ok, latency_ms)`, ротация 90 дней, exit 0/2),
@@ -73,6 +80,22 @@
       гейт J10 (закрытые dev-задачи требуют approve code-review) покраснил
       бы flow-gate-2, который в манифесте стоит ДО review-code; отметить
       после approve ревью.
+      > impl 2026-12-15 (dev, цикл 2 — доработка по review-impl-001 «Вернуть»,
+      тот же dev): major #1 исправлен — sla_budgets._validate_budget: нестроковая/
+      unhashable метрика — проблема «не строка», не TypeError (гейт сохраняет
+      формат FLOW-ERROR, prober — exit 2 без проб, ложного «алертного» exit 1
+      нет); minor #2 — SLA_REVIEW_LINE_RE: регистронезависим только ключ SLA:,
+      значение case-sensitive (design D6); minor #3 — поиск сценария НТ сужен
+      к имени файла (basename): «loadtest» только в имени каталога не
+      засчитывается (спека: «файл с loadtest в имени»); minor #4 — перцентили
+      p95/p99 report — только по успешным пробам (латентность неуспешной — время
+      до ошибки, не latency сервиса), выбор зафиксирован в докстрингах (гайд 4.1
+      писать по нему). Новые фикстуры: unhashable metric (валидатор/гейт/prober
+      exit 2), регистр строки SLA (sLa: проходит, ПРОВЕРЕНО — нет),
+      loadtest-только-в-каталоге, перцентили по успешным + ноль успешных.
+      Прогоны: SLA-набор 88 passed/3 skipped; tests/unit 1593 passed/3 skipped;
+      flow_check . = OK; openspec validate --strict = 6 passed. Чекбоксы —
+      после approve review-impl-002.
 - [ ] 3.1 [P] [code][infra] `scripts/factory_init.py`: флаг `--with-sla` — копия
       шаблона в `<target>/ops/sla/budgets.json`, установка `scripts/sla_budgets.py`,
       `scripts/sla_prober.py` (в перечень устанавливаемых файлов); без флага — ничего;

@@ -14,8 +14,11 @@
   старую строку; нет budgets.json (фабрика) / пустой services / чужая schema
   с пустым services → молчание (fallback I3); неразбираемый JSON —
   FLOW-ERROR (fallback не активирует); tier=loadtest без файла tests/** с
-  loadtest в имени → SLA_BUDGETS_INVALID, с файлом — PASS; нет пересечения —
-  no-op.
+  loadtest в имени → SLA_BUDGETS_INVALID, с файлом — PASS, совпадение только
+  по имени каталога не засчитывается (review-impl-001 #3); метрика не строка
+  (unhashable) → SLA_BUDGETS_INVALID «не строка», не крэш (review-impl-001
+  #1); нет пересечения — no-op; ключ SLA: ревью регистронезависим, значение —
+  case-sensitive (review-impl-001 #2).
 """
 from __future__ import annotations
 
@@ -157,10 +160,19 @@ def loadtest_budgets() -> dict:
     return data
 
 
+def non_string_metric_budgets() -> dict:
+    """Метрика-словарь (unhashable из JSON): валидатор обязан вернуть
+    проблему «не строка», а не упасть TypeError (review-impl-001 #1)."""
+    data = json.loads(json.dumps(VALID_BUDGETS))
+    data["services"][0]["budgets"][1]["metric"] = {"nested": "dict"}
+    return data
+
+
 @pytest.mark.parametrize("budgets_fixture, needle", [
     (broken_tier_budgets(), "вне перечня"),
     (no_target_budgets(), "target не задан"),
     (availability_declared_budgets(), "не сочетается с tier declared"),
+    (non_string_metric_budgets(), "не строка"),
 ])
 def test_sla_budgets_invalid(tmp_path, capsys, budgets_fixture, needle) -> None:
     """FR-6: нарушение схемы → FLOW-ERROR SLA_BUDGETS_INVALID."""
@@ -190,15 +202,28 @@ def test_loadtest_without_scenario_file(tmp_path, capsys) -> None:
 
 
 def test_loadtest_with_scenario_file_passes(tmp_path, capsys) -> None:
-    """M-2: файл tests/loadtest/scenario.py закрывает требование — PASS."""
+    """M-2: файл tests/loadtest/loadtest_scenario.py (loadtest в имени
+    файла) закрывает требование — PASS."""
     design = ("# Дизайн\n\n## SLA\n\n- api/availability — соблюдается\n"
               "- api/latency_p99_ms — соблюдается\n"
               "- api/throughput — соблюдается\n")
     repo = make_repo(tmp_path, budgets=loadtest_budgets(), design=design,
-                     tests_files={"loadtest/scenario.py": "# сценарий НТ\n"})
+                     tests_files={"loadtest/loadtest_scenario.py":
+                                  "# сценарий НТ\n"})
     rc, out = check_out(repo, capsys)
     assert rc == 0
     assert "SLA_" not in out
+
+
+def test_loadtest_only_in_dirname_does_not_count(tmp_path, capsys) -> None:
+    """«loadtest» только в имени каталога (tests/loadtest/scenario.py),
+    но не в имени файла — сценарий не засчитан: спека — «файл с loadtest
+    в имени» (review-impl-001 #3: поиск сужен к basename)."""
+    repo = make_repo(tmp_path, budgets=loadtest_budgets(),
+                     tests_files={"loadtest/scenario.py": "# сценарий НТ\n"})
+    rc, out = check_out(repo, capsys)
+    assert rc == 1
+    assert "SLA_BUDGETS_INVALID" in out and "loadtest" in out
 
 
 def test_valid_budgets_pass(tmp_path, capsys) -> None:
@@ -318,6 +343,28 @@ def test_late_return_cancels_old_sla_line(tmp_path, capsys) -> None:
     rc, out = check_out(repo, capsys)
     assert rc == 1
     assert "SLA_REVIEW_MISSING" in out and "review-002-architecture.md" in out
+
+
+def test_review_key_case_insensitive(tmp_path, capsys) -> None:
+    """Ключ SLA: — регистронезависим (design D6): `sLa: проверено`
+    проходит."""
+    repo = make_repo(tmp_path, budgets=VALID_BUDGETS,
+                     reviews={"review-001-architecture.md": "sLa: проверено\n"})
+    rc, out = check_out(repo, capsys)
+    assert rc == 0
+    assert "SLA_" not in out
+
+
+def test_review_value_case_sensitive(tmp_path, capsys) -> None:
+    """Значение строки SLA — case-sensitive (design D6: регистро-
+    независимый только ключ; review-impl-001 #2): `SLA: ПРОВЕРЕНО` —
+    не вердикт, FLOW-ERROR."""
+    repo = make_repo(tmp_path, budgets=VALID_BUDGETS,
+                     reviews={"review-001-architecture.md":
+                              "SLA: ПРОВЕРЕНО\n"})
+    rc, out = check_out(repo, capsys)
+    assert rc == 1
+    assert "SLA_REVIEW_MISSING" in out
 
 
 def test_review_absent_noop(tmp_path, capsys) -> None:

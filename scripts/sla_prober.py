@@ -7,6 +7,11 @@
 по каждому бюджету tier=probe (нарушение бюджета — exit 1). Битый/невалидный
 budgets.json — exit 2 до старта проб, новых записей в хранилище нет.
 
+Перцентили латентности (p95/p99) считаются ТОЛЬКО по успешным пробам
+(ok=1): латентность неуспешной — время до ошибки/таймаута, а не latency
+сервиса; учитывать ее — завышать перцентили (review-impl-001 #4). Доступность
+оценивается отдельно (uptime по всем пробам).
+
 Хранилище по умолчанию ops/sla/history.db, путь переопределяется --store.
 python3 -m pip не нужен: stdlib only (NFR-1). Exit-коды: 0 — ок/нет данных; 1 — нарушение
 бюджета; 2 — вход не валиден (битый JSON, не по схеме, --window-days < 1)
@@ -137,6 +142,10 @@ def report(data: object, store_path: str | Path, window_days: int) -> tuple[list
     Учитываются только бюджеты tier=probe (остальные tier'ы проверяют НТ,
     ci-smoke и ревью — не пробы, design D2). alerts.consecutive_failures —
     N последних проб подряд неуспешны независимо от окна.
+
+    Перцентили латентности и вердикты latency-бюджетов — по УСПЕШНЫМ пробам
+    (ok=1): латентность неуспешной — время до ошибки, не latency сервиса
+    (review-impl-001 #4); uptime — по всем пробам окна.
     """
     lines: list[str] = []
     violated = False
@@ -157,15 +166,19 @@ def report(data: object, store_path: str | Path, window_days: int) -> tuple[list
         samples = by_service.get(sid, [])
         ok_count = sum(ok for ok, _lat in samples)
         total = len(samples)
+        ok_latencies = sorted(float(lat) for ok, lat in samples if ok)
         if not total:
             lines.append(f"{sid}: нет проб за окно {window_days}д")
-        else:
-            latencies = sorted(float(lat) for _ok, lat in samples)
+        elif ok_count:
             uptime = 100.0 * ok_count / total
             lines.append(
                 f"{sid}: проб {total} за окно {window_days}д, "
-                f"uptime {uptime:.2f}%, p95 {_percentile(latencies, 95):.0f}ms, "
-                f"p99 {_percentile(latencies, 99):.0f}ms")
+                f"uptime {uptime:.2f}%, p95 {_percentile(ok_latencies, 95):.0f}ms, "
+                f"p99 {_percentile(ok_latencies, 99):.0f}ms")
+        else:
+            lines.append(
+                f"{sid}: проб {total} за окно {window_days}д, uptime 0.00% — "
+                "успешных проб нет, латентность не измерена")
         for budget in svc.get("budgets", []):
             if budget.get("tier") != "probe":
                 continue  # проверяются НТ/ci-smoke, не пробы (design D2)
@@ -182,17 +195,21 @@ def report(data: object, store_path: str | Path, window_days: int) -> tuple[list
                     else:
                         lines.append(f"  {bid}: ок — uptime {actual:.2f}% >= {limit}%")
                 elif metric in ("latency_p95_ms", "latency_p99_ms"):
-                    pct = 95.0 if metric.endswith("p95_ms") else 99.0
-                    actual = _percentile(
-                        sorted(float(lat) for _ok, lat in samples), pct)
-                    limit = target["ms"]
-                    if actual > limit:
-                        violated = True
+                    if not ok_latencies:
                         lines.append(
-                            f"  {bid}: НАРУШЕНИЕ — p{int(pct)} {actual:.0f}ms > {limit}ms")
+                            f"  {bid}: нет успешных проб — вердикт латентности "
+                            "не вынесен (доступность см. uptime)")
                     else:
-                        lines.append(
-                            f"  {bid}: ок — p{int(pct)} {actual:.0f}ms <= {limit}ms")
+                        pct = 95.0 if metric.endswith("p95_ms") else 99.0
+                        actual = _percentile(ok_latencies, pct)
+                        limit = target["ms"]
+                        if actual > limit:
+                            violated = True
+                            lines.append(
+                                f"  {bid}: НАРУШЕНИЕ — p{int(pct)} {actual:.0f}ms > {limit}ms")
+                        else:
+                            lines.append(
+                                f"  {bid}: ок — p{int(pct)} {actual:.0f}ms <= {limit}ms")
                 else:
                     # матрица D2 запрещает прочие метрики с tier=probe;
                     # битый budgets.json отсечен pre-run валидацией — сюда

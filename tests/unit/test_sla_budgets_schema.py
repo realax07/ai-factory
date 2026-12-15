@@ -123,6 +123,31 @@ def test_unknown_metric_invalid() -> None:
     assert any("неизвестна" in p for p in problems)
 
 
+@pytest.mark.parametrize("metric", [
+    {"nested": "dict"},
+    ["list", "metric"],
+    42,
+])
+def test_non_string_metric_is_problem_not_crash(metric) -> None:
+    """Метрика не строка (в т.ч. unhashable dict/list из JSON) — проблема
+    в списке, а не TypeError: иначе гейт теряет формат FLOW-ERROR, prober
+    возвращает ложный «алертный» exit 1 (review-impl-001 #1, NFR-5)."""
+    svc = service(budgets=[
+        {"metric": metric, "target": {"ms": 100}, "tier": "probe"}])
+    problems = sb.validate(budgets(svc))
+    assert any("не строка" in p for p in problems)
+
+
+def test_non_string_metric_target_not_checked() -> None:
+    """При нестроковой метрике target-границы не проверяются (некому:
+    ключи target неизвестны) — только проблема о самой метрике."""
+    svc = service(budgets=[
+        {"metric": {"nested": "dict"}, "target": "мусор", "tier": "probe"}])
+    problems = sb.validate(budgets(svc))
+    assert any("не строка" in p for p in problems)
+    assert not any("target метрики" in p for p in problems)
+
+
 # --- target (FR-2, FR-3) -----------------------------------------------------
 
 @pytest.mark.parametrize("target", [
