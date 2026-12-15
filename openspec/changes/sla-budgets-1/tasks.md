@@ -28,6 +28,11 @@
       проблемы (незаполненный не проходит — форс заведения чисел, FR-4).
       Критерий: тест шаблона зеленый.
       Трассировка: FR-4; R3. Зависимость: после 1.1.
+      > impl 2026-12-15 (dev): шаблон вне зоны dev — zone-guard BLOCK (журнал
+      sla-budgets-1, 09:39Z), ставит ПМ (или пере-делегация с зоной templates).
+      Верифицированный черновик содержимого (validate: ровно проблемы
+      «target не задан», FR-3/FR-4) — в отчете impl-стадии; тесты 1.2/3.1 —
+      skipif до появления файла, снимутся автоматически.
 - [ ] 1.3 [P] [code][tests] Prober `scripts/sla_prober.py` (design D5): CLI
       `run [--budgets P] [--store P]` (http GET/tcp connect stdlib, SQLite
       `probes(ts, service, ok, latency_ms)`, ротация 90 дней, exit 0/2),
@@ -59,6 +64,15 @@
       `python3 scripts/flow_check.py .` на фабрике OK.
       Трассировка: FR-6, FR-7, FR-8, FR-9; R4, R5, R6. Зависимость: после 1.1
       (импорт валидатора).
+      > impl 2026-12-15 (dev): гейты + негативные фикстуры в зоне — готово
+      (SLA-тесты 77 passed, flow_check . = OK); строка кодов SLA_* в
+      docs/CHANGELOG-gates.md — вне зоны dev, ставит ПМ. Красного теста без
+      строки нет: сканер J65 (test_j65_gates_changelog) SLA-коды не ловит —
+      проверено прогоном.
+      > impl 2026-12-15 (dev): чекбоксы 1.1–3.1 не отмечены сознательно —
+      гейт J10 (закрытые dev-задачи требуют approve code-review) покраснил
+      бы flow-gate-2, который в манифесте стоит ДО review-code; отметить
+      после approve ревью.
 - [ ] 3.1 [P] [code][infra] `scripts/factory_init.py`: флаг `--with-sla` — копия
       шаблона в `<target>/ops/sla/budgets.json`, установка `scripts/sla_budgets.py`,
       `scripts/sla_prober.py` (в перечень устанавливаемых файлов); без флага — ничего;
