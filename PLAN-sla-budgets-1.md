@@ -91,10 +91,10 @@ pipeline:
       task: ревью диффа стадии impl по осям code-review
     - id: qa-cases
       run: pi:qa-case-author
-      task: чеклист+кейсы по спеке sla-budgets-1 (6 Requirements / 18 Scenarios) — test-model/checklists/, test-model/new/; TC-<домен>-NNN, трассировка FR/NFR в каждой CHK-строке (rule 6)
+      task: ДОРАБОТКА по return review-003-qa-cases.md — файлы в test-model/new/sla-budgets-1/ (возвращены из approved решением ПМ): добавить TC-SLA-028 (чужая schema + непустой services → SLA_BUDGETS_INVALID), TC-SLA-029 (RPO вне матрицы), minors TC-002/006/008; объем 7 Requirements / 29 кейсов; CHK-трассировка rule 6
     - id: qa-review
       run: pi:qa-case-reviewer
-      task: ревью кейсов (оси G8), цикл до одобрить → test-model/approved/sla-budgets-1/
+      task: ПОВТОРНОЕ ревью (итерация 004) по диф-границе review-003: TC-SLA-028/029 + minors → одобрить → перенос в test-model/approved/sla-budgets-1/ (зона ревьюера)
     - id: qa-auto
       run: pi:qa-automation
       task: автотесты по approved-кейсам (TC-трассировка; существующие tests/unit/test_sla_* сверить с кейсами, дотянуть покрытие)
@@ -114,3 +114,21 @@ pipeline:
 - 2026-12-15T08:46:21Z | stage flow-gate | gate:python3 scripts/flow_check.py . | ok
 - 2026-12-15T08:55:25Z | stage arch-review | pi:architect | ok
 - 2026-12-15T08:55:25Z | stage impl | pi:dev | STOP (ворота входа: flowctl prepare chore_task: DENY (PLAN_RELEASE_MISSING: план релиза не найден (Флоу 4): ни одного из: /home/openclaw/ai-factory-worktrees/pipeline-sla-budgets-1-90a9d05a/PLAN-sla-budgets-1.md (J41/J43.1; правило фабрики: релиз стартует с плана ПМ, СА лишь детализирует; легкий план Флоу 2/4: цель, строка «Флоу: N», зоны записи, критерий приемки); INVALID_GATE: изменение защищенных путей (openspec/changes/sla-budgets-1/tasks.md, contracts/**) требует [pipeline]-маркер в subject (J3; pm_bounds_check; ТЗ 03 п.5)))
+- 2026-12-15T11:19:21Z | stage spec | pi:sa | STOP (ворота входа: session_check reserve: ZONE_CONFLICT (deleg-92df569b25354ed1 (ai-factory/needs_attention): паттерн 'openspec/changes/sla-budgets-1/tasks.md' пересекается с 'openspec/changes/sla-budgets-1/tasks.md'))
+- 2026-12-15T11:24:02Z | stage spec | pi:sa | ok
+- 2026-12-15T11:24:03Z | stage flow-gate | gate:python3 scripts/flow_check.py . | ok
+- 2026-12-15T11:31:15Z | stage arch-review | pi:architect | ok
+- 2026-12-15T11:40:27Z | stage impl | pi:dev | ok
+- 2026-12-15T11:40:27Z | stage flow-gate-2 | gate:python3 scripts/flow_check.py . | ok
+- 2026-12-15T11:50:00Z | stage review-code | pi:code-reviewer | ok
+- 2026-12-15T12:02:42Z | stage qa-cases | pi:qa-case-author | ok
+- 2026-12-15T12:16:52Z | stage qa-review | pi:qa-case-reviewer | ok
+- 2026-12-15T12:18:40Z | stage qa-auto | pi:qa-automation | ok
+- 2026-12-15T12:22:43Z | stage qa-gate | gate:python3 -m pytest tests/unit -q | ok
+- 2026-12-15T12:27:53Z | stage regress-final | pi:regress-runner | ok
+- 2026-12-15T12:27:53Z | stage pm-accept | hermes:pm | ЖДУ ПМ (стоп-точка)
+- 2026-12-15T12:37:46Z | stage qa-cases | pi:qa-case-author | STOP (git add стадии не выполнен: The following paths are ignored by one of your .gitignore files:
+SESSION.md
+hint: Use -f if you really want to add them.
+hint: Turn this message off by running
+hint: "git config advice.addIgnoredFile false")
