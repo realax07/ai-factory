@@ -2,13 +2,12 @@
 
 - **Change:** sla-budgets-1
 - Requirement: Ворота SLA_BUDGETS_INVALID (FR-6, FR-9)
+- Scenario: Чужая schema при непустом services — FLOW-ERROR
 - **Трассировка:** FR-6, FR-9, NFR-2, NFR-3 — openspec/changes/sla-budgets-1/specs/deterministic-flow/spec.md.
-  Трассировка на Requirement (сценария в спеке нет): MUST-ветка текста требования —
-  «любое несоответствие (битый JSON, **чужая schema**, …) MUST давать FLOW-ERROR
-  SLA_BUDGETS_INVALID»; fallback I3 молчит только при пустых/отсутствующих `services`
-  (см. контрольную пару TC-SLA-018 — те же данные при пустом services). Пробел сценария
-  спеки зафиксирован review-003 (дефекты спеки, п. 1) — эскалирован ПМ; ветка остается
-  на уровне текста требования до решения ПМ.
+  Сценарий добавлен мини-дельтой спеки (BL-SLA-01, stage spec-delta) по эскалации
+  review-003 (дефекты спеки, п. 1) — трассировка поднята с уровня Requirement
+  до Scenario (итерация 005). Fallback I3 молчит только при пустых/отсутствующих
+  `services`: контрольная пара — TC-SLA-018 (те же данные при пустом services).
 - **Тип:** негативный
 - **Приоритет:** Must
 
