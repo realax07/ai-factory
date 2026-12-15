@@ -198,6 +198,22 @@ def test_cli_run_unparseable_budgets(tmp_path) -> None:
     assert proc.returncode == 2
 
 
+def test_cli_run_non_string_metric_exit_2_no_writes(tmp_path) -> None:
+    """Метрика-словарь (unhashable) — вход не валиден: exit 2 до старта проб,
+    хранилище даже не создается. «Алертный» exit 1 здесь — ложный SLA-алерт
+    (review-impl-001 #1; спека artifacts: «Невалидный budgets.json — exit 2
+    без проб»)."""
+    budgets_file = tmp_path / "budgets.json"
+    bad = budgets_fixture("http://127.0.0.1:1/health")
+    bad["services"][0]["budgets"][1]["metric"] = {"nested": "dict"}
+    budgets_file.write_text(json.dumps(bad), encoding="utf-8")
+    store = tmp_path / "history.db"
+    proc = run_cli("run", "--budgets", str(budgets_file), "--store", str(store))
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "не строка" in proc.stderr
+    assert not store.exists()
+
+
 def test_cli_report_violation_exit_1(tmp_path) -> None:
     """uptime 99.0% < 99.9% — НАРУШЕНИЕ, exit 1."""
     budgets_file = tmp_path / "budgets.json"
@@ -304,3 +320,37 @@ def test_report_skips_non_probe_tiers(tmp_path, http_base) -> None:
     lines, violated = sp.report(data, store, 30)
     assert violated is False
     assert not any("api/latency_p95_ms" in line for line in lines)
+
+
+def test_report_percentiles_over_successful_only(tmp_path) -> None:
+    """Перцентили латентности — только по успешным пробам: латентность
+    неуспешной — время до ошибки/таймаута (5000ms), не latency сервиса;
+    иначе она завышает p99 и дает ложное НАРУШЕНИЕ (review-impl-001 #4)."""
+    data = budgets_fixture("http://x.invalid/")
+    data["services"][0]["budgets"] = [
+        {"metric": "latency_p99_ms", "target": {"ms": 500}, "tier": "probe"}]
+    store = tmp_path / "history.db"
+    now = int(time.time())
+    seed_rows(store, [(now - 60, "api", 1, 100), (now, "api", 0, 5000)])
+    lines, violated = sp.report(data, store, 30)
+    assert violated is False  # p99 успешных = 100 <= 500; таймаут-5000 не в счет
+    assert any("p99 100ms" in line for line in lines)
+
+
+def test_report_zero_successful_latency_verdict_not_issued(tmp_path) -> None:
+    """Все пробы неуспешны: uptime 0.00% показан, вердикт латентности
+    не вынесен (нет успешных проб — измерять нечего), НАРУШЕНИЯ нет
+    (availability-бюджета в фикстуре нет — изоляция сценария)."""
+    data = budgets_fixture("http://x.invalid/")
+    data["services"][0]["budgets"] = [
+        {"metric": "latency_p99_ms", "target": {"ms": 500}, "tier": "probe"}]
+    data["services"][0]["alerts"] = {"consecutive_failures": 5,
+                                     "channel": "telegram:main"}
+    store = tmp_path / "history.db"
+    now = int(time.time())
+    seed_rows(store, [(now - 60, "api", 0, 2000), (now, "api", 0, 2000)])
+    lines, violated = sp.report(data, store, 30)
+    assert violated is False
+    assert any("uptime 0.00%" in line and "успешных проб нет" in line
+               for line in lines)
+    assert any("вердикт латентности не вынесен" in line for line in lines)

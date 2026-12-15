@@ -7,7 +7,10 @@ SLA_BUDGETS_INVALID в scripts/flow_check.py, pre-run проверкой
 scripts/sla_prober.py (exit 2) и unit-тестами. Ничего не исполняет и не
 знает устройства проекта: pure-функции от данных (NFR-3). Проверка
 tier=loadtest на файл-сценарий НТ — у гейта flow_check (M-2: она с
-контекстом репо tests/**), не здесь.
+контекстом репо tests/**), не здесь. Любое несоответствие данных —
+проблема в возвращаемом списке, не исключение (review-impl-001 #1):
+гейт обязан выдавать FLOW-ERROR в стандартном формате, prober — exit 2
+«невалидный вход», а не ложный «алертный» exit 1 (NFR-5).
 
 Python 3.11+, stdlib only (NFR-1).
 """
@@ -161,22 +164,31 @@ def _validate_budget(budget: object, where: str) -> list[str]:
         problems.append(
             f"{where}: неизвестные ключи бюджета (strict): {', '.join(unknown)}")
     metric = budget.get("metric")
-    if metric not in METRIC_TIERS:
+    metric_is_str = isinstance(metric, str)
+    if not metric_is_str:
+        # dict/list-метрика (unhashable) из JSON — проблема в перечне, а не
+        # TypeError: dict-ключ в METRIC_TIERS/METRIC_TARGET_KEYS ронял бы
+        # валидатор исключением — гейт терял бы формат FLOW-ERROR, prober
+        # возвращал бы ложный «алертный» exit 1 (review-impl-001 #1, NFR-5).
+        problems.append(
+            f"{where}: метрика {metric!r} — не строка (FR-1)")
+    elif metric not in METRIC_TIERS:
         problems.append(
             f"{where}: метрика {metric!r} неизвестна "
             f"(перечень: {', '.join(METRIC_TIERS)})")
     tier = budget.get("tier")
-    if tier not in TIERS:
+    if tier not in TIERS:  # кортеж: сравнение, unhashable tier безопасен
         problems.append(
             f"{where}: tier {tier!r} вне перечня {', '.join(TIERS)} (FR-2)")
-    elif metric in METRIC_TIERS and tier not in METRIC_TIERS[metric]:
+    elif metric_is_str and metric in METRIC_TIERS \
+            and tier not in METRIC_TIERS[metric]:
         problems.append(
             f"{where}: метрика {metric} не сочетается с tier {tier} "
             f"(матрица design D2: допустимо {', '.join(METRIC_TIERS[metric])})")
     if "target" not in budget or budget["target"] is None:
         problems.append(
             f"{where}: target не задан — никаких дефолтных чисел (FR-3)")
-    elif metric in METRIC_TARGET_KEYS:
+    elif metric_is_str and metric in METRIC_TARGET_KEYS:
         problems.extend(_validate_target(budget["target"], metric, where))
     return problems
 

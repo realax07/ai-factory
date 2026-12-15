@@ -381,7 +381,9 @@ SLA_BLOCK_RE = re.compile(r"^##\s+SLA\b", re.M)
 SLA_TRACE_RE_TMPL = (r"^[-*]\s*{bid}\s*[—–:-]\s*"
                      r"(соблюдается|конфликт|не применим)\b")
 SLA_REVIEW_LINE_RE = re.compile(
-    r"^SLA:\s*(проверено|n/a|конфликт\s*[—–-]\s*\S+)", re.I | re.M)
+    # регистронезависимый ТОЛЬКО ключ (design D6); значение — case-sensitive:
+    # `SLA: ПРОВЕРЕНО` не вердикт (review-impl-001 #2)
+    r"^[Ss][Ll][Aa]:\s*(проверено|n/a|конфликт\s*[—–-]\s*\S+)", re.M)
 
 
 def sla_parse_budgets(repo: Path) -> tuple[object | None, str | None]:
@@ -440,13 +442,14 @@ def sla_loadtest_problems(repo: Path, data: object) -> list[str]:
     """Бюджеты tier=loadtest без файла-сценария НТ (M-2).
 
     Проверка с контекстом репо (tests/**), поэтому у гейта, не у валидатора.
-    Сценарий ищется по подстроке loadtest в пути файла внутри tests/
-    (и каталог tests/loadtest/scenario.py, и tests/loadtest_smoke.py).
+    Сценарий ищется по подстроке loadtest в ИМЕНИ ФАЙЛА (basename) внутри
+    tests/ — спека deterministic-flow: «файл с loadtest в имени»
+    (review-impl-001 #3: совпадение по имени каталога не засчитывается).
     """
     problems: list[str] = []
     tests_dir = repo / "tests"
     has_scenario = tests_dir.is_dir() and any(
-        p.is_file() and "loadtest" in p.relative_to(tests_dir).as_posix().lower()
+        p.is_file() and "loadtest" in p.name.lower()
         for p in tests_dir.rglob("*"))
     if has_scenario:
         return problems
@@ -458,8 +461,8 @@ def sla_loadtest_problems(repo: Path, data: object) -> list[str]:
             if isinstance(budget, dict) and budget.get("tier") == "loadtest":
                 problems.append(
                     f"{svc.get('id')}/{budget.get('metric')}: tier loadtest без "
-                    "файла-сценария НТ — нет файла tests/** с loadtest в пути "
-                    "(матрица design D2, M-2)")
+                    "файла-сценария НТ — нет файла tests/** с loadtest в имени "
+                    "файла (матрица design D2, M-2)")
     return problems
 
 
