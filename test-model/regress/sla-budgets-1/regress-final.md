@@ -1,17 +1,22 @@
 # Regress sla-budgets-1 — regress-final.md
 
 - change: sla-budgets-1
-- date: 2026-12-15T19:14:50+00:00
-- commit: 6ccc1964bf1846e3e0eee0f70898688d55739765
+- date: 2026-12-15T19:48:02+00:00
+- commit: 92fef19be88f1d9794d4b9785a70d69d0770467f
 - worktree: /home/openclaw/ai-factory-worktrees/pipeline-sla-budgets-1-90a9d05a
 - verdict: PASS
 - tier: domain (эшелон 1: доменный regress)
-- duration: 257.3s
+- duration: 247.1s
 - diff source: git diff main...HEAD
 - domain map: default (карта test-model/regress-domains.json не задана)
-- changed files: 1
-- changed files: 1
-  - test-model/reviews/sla-budgets-1/review-004-qa-cases.md
+- changed files: 6
+- changed files: 6
+  - openspec/changes/sla-budgets-1/specs/artifacts/spec.md
+  - openspec/changes/sla-budgets-1/specs/deterministic-flow/spec.md
+  - test-model/approved/sla-budgets-1/TC-SLA-028.md
+  - test-model/approved/sla-budgets-1/TC-SLA-029.md
+  - test-model/reviews/sla-budgets-1/review-005-qa-cases.md
+  - test-model/reviews/sla-budgets-1/review-005-qa-cases.md.provenance.json
 - suites: tests
 - pytest exit code: 0
 
@@ -41,5 +46,5 @@
 ........................................................................ [ 94%]
 ........................................................................ [ 99%]
 ............                                                             [100%]
-1596 passed in 249.00s (0:04:08)
+1596 passed in 241.56s (0:04:01)
 ```
