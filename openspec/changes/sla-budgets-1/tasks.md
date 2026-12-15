@@ -7,16 +7,23 @@
 - [ ] 1.1 [code][tests] Валидатор схемы: `scripts/sla_budgets.py` — `load(path)`,
       `validate(data) -> list[str]` по design D1/D2: словари target по метрикам
       (null/отсутствие = проблема, FR-3), матрица availability→probe, backup_rpo_h→drill,
-      latency_p95_ms/latency_p99_ms→probe|ci-smoke|loadtest (FR-2), уникальность метрики
+      latency_p95_ms/latency_p99_ms→probe|ci-smoke|loadtest, tier=probe — только
+      availability/latency (M-3), уникальность метрики
       в сервисе и ID `<service_id>/<metric>` (FR-1), slug id, strict-ключи, probe
-      обязателен при бюджет tier=probe, alerts оба-или-ничего. Тесты
+      обязателен при бюджет tier=probe, alerts оба-или-ничего. Валидатор — чисто
+      data-level: файлы репо (tests/**, loadtest-сценарии) он не видит и не проверяет —
+      эта проверка в гейте 2.1 (M-2). Тесты
       `tests/unit/test_sla_budgets_schema.py` — таблично: валидный файл, бюджет без
       target, availability tier=declared, RPO tier=drill OK, дубликат метрики, битый
-      tier, probe при tier=probe отсутствует. Критерий: `python3 -m pytest
+      tier, probe при tier=probe отсутствует, throughput с tier=probe (M-3).
+      Критерий: `python3 -m pytest
       tests/unit/test_sla_budgets_schema.py -q` зеленый.
       Трассировка: FR-1, FR-2, FR-3; R1, R2.
 - [ ] 1.2 [code][tests] Шаблон `templates/sla.budgets.template.json` — структура
-      схемы с `target: null` (design D3, чисел в фабрике нет); тест в
+      схемы с `target: null` (design D3, чисел в фабрике нет); примеры бюджетов в
+      шаблоне соблюдают матрицу D2 (tier=probe — только availability/latency, M-3);
+      пояснения матрицы — в гайде 4.1, не служебными ключами в JSON (strict);
+      тест в
       `test_sla_budgets_schema.py`: шаблон грузится как JSON, validate на нем возвращает
       проблемы (незаполненный не проходит — форс заведения чисел, FR-4).
       Критерий: тест шаблона зеленый.
@@ -31,26 +38,37 @@
       инъекцией probe-функций, оконные агрегаты, exit-коды. Критерий: pytest зеленый.
       Трассировка: FR-5; NFR-1. Зависимость: после 1.1.
 - [ ] 2.1 [P] [code][tests] Гейты в `scripts/flow_check.py` (design D6/D7):
-      SLA_BUDGETS_INVALID, SLA_SECTION_MISSING (word-boundary пересечение impact.md ×
+      SLA_BUDGETS_INVALID (валидатор + проверка контекста репо: бюджет tier=loadtest
+      без файла `tests/**` с `loadtest` в имени → FLOW-ERROR, M-2),
+      SLA_SECTION_MISSING (word-boundary пересечение impact.md ×
       budgets.json; блок `## SLA`: блок/ID/статус; «конфликт» требует правки
       ops/sla/budgets.json в диффе vs merge-base origin/main, fail-closed без git),
       SLA_REVIEW_MISSING (строка `SLA:` в актуальной итерации
       test-model/reviews/<change>/review-NNN-architecture.md; ревью нет → no-op);
-      fallback: budgets.json отсутствует/пуст → все молчат. Коды — в
+      fallback: budgets.json отсутствует/пуст → все молчат, приоритет fallback над
+      валидацией (m-2: чужая schema при пустом services — молчание); неразбираемый
+      JSON → FLOW-ERROR. Коды — в
       `docs/CHANGELOG-gates.md`. Тесты `tests/unit/test_sla_gates.py` — все негативные
       фикстуры плана на fixture-репо (tmp_path): битый tier; без target; availability
       tier=declared; пересечение без `## SLA`; блок без ID затронутых бюджетов;
       «конфликт» без правки budgets.json; «конфликт» с правкой — PASS; review без
       строки `SLA:`; review со строкой — PASS; нет budgets.json → молчание; фабрика
-      (без budgets.json) — молчание. Критерий: pytest зеленый,
+      (без budgets.json) — молчание; tier=loadtest без файла tests/** с loadtest в
+      имени → SLA_BUDGETS_INVALID, с файлом — PASS (M-2); чужая schema + пустой
+      services → молчание (m-2). Критерий: pytest зеленый,
       `python3 scripts/flow_check.py .` на фабрике OK.
       Трассировка: FR-6, FR-7, FR-8, FR-9; R4, R5, R6. Зависимость: после 1.1
       (импорт валидатора).
 - [ ] 3.1 [P] [code][infra] `scripts/factory_init.py`: флаг `--with-sla` — копия
       шаблона в `<target>/ops/sla/budgets.json`, установка `scripts/sla_budgets.py`,
-      `scripts/sla_prober.py` (в перечень устанавливаемых файлов); без флага — ничего.
+      `scripts/sla_prober.py` (в перечень устанавливаемых файлов); без флага — ничего;
+      существующий budgets.json не перезаписывается (включая `--force`) — skip с
+      предупреждением, числа Заказчика сохраняются (M-4, design D3); устанавливаемые
+      скрипты при повторном прогоне обновляются.
       Тест `tests/unit/test_sla_factory_init.py`: с флагом файлы на месте и
-      budgets.json = шаблон; без флага SLA-файлов нет. Критерий: pytest зеленый;
+      budgets.json = шаблон; без флага SLA-файлов нет; повторный прогон с заполненным
+      числами budgets.json → файл не изменен (числа на месте), скрипты обновлены
+      (фикстура re-run, M-4). Критерий: pytest зеленый;
       factory_init --help показывает --with-sla.
       Трассировка: FR-4; R3. Зависимость: после 1.2/1.3 (файлы существуют).
 - [ ] 4.1 [docs] Док-волна: `docs/guides/sla-budgets.md` — как завести числа
@@ -61,6 +79,15 @@
       (`sla_budgets.py`, `sla_prober.py`). Критерий: гайд существует, ссылки из README
       открываются (пути точны), команды гайда совпадают с CLI 1.3.
       Трассировка: FR-4, FR-5; R3. Зависимость: после 2.1/3.1 (коды и CLI стабильны).
+- [ ] 4.2 [P] [docs] Актуализация `factory-map.html` после impl (ревью m-1):
+      панель «Машина ворот (scripts/)» — добавить `sla_budgets.py`, `sla_prober.py`
+      и коды SLA_BUDGETS_INVALID/SLA_SECTION_MISSING/SLA_REVIEW_MISSING (по
+      `docs/CHANGELOG-gates.md`), обновить счетчик скриптов (36 → факт после 2.1/3.1).
+      Внимание ПМ: файл не в зонах agents/roles.json — при делегировании выдать
+      зону `factory-map.html` явно (зона задачи, правило 4) или править самому ПМ.
+      Критерий: панель ворот и счетчик соответствуют фактическому состоянию репо.
+      Трассировка: — (док-сопровождение, новой функциональности не вводит).
+      Зависимость: после 2.1 и 3.1; параллельно 4.1 (файлы не пересекаются).
 - [ ] 5.1 [tests] Калибровка и регресс: `python3 scripts/flow_check.py .` на фабрике;
       flow_check на клонах реальных репо без budgets.json — SLA-гейты молчат
       (NFR-4, калибровка ложных срабатываний, design D9); полный
@@ -80,8 +107,9 @@
   в одном файле.
 - **[P] 1.2 ∥ 1.3** после 1.1 (файлы не пересекаются); **[P] 2.1 ∥ 3.1** после
   1.1–1.3 (`flow_check.py` vs `factory_init.py` — разные зоны); 4.1 — одна сессия
-  (README + гайд), после стабилизации CLI (1.3) и кодов гейтов (2.1).
-- Зависимости: 1.1 → {1.2, 1.3, 2.1}; {1.2, 1.3} → 3.1; {2.1, 3.1} → 4.1 → 5.1.
+  (README + гайд), после стабилизации CLI (1.3) и кодов гейтов (2.1); 4.2 ∥ 4.1
+  (factory-map.html vs docs/README — файлы не пересекаются), после 2.1/3.1.
+- Зависимости: 1.1 → {1.2, 1.3, 2.1}; {1.2, 1.3} → 3.1; {2.1, 3.1} → {4.1, 4.2} → 5.1.
 - Данные/контракты раньше логики: 1.1 (валидатор = контракт схемы) до всех потребителей.
 
 ## План тестовых прогонов (J32)
