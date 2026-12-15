@@ -89,6 +89,20 @@ pipeline:
     - id: review-code
       run: pi:code-reviewer
       task: ревью диффа стадии impl по осям code-review
+    - id: qa-cases
+      run: pi:qa-case-author
+      task: чеклист+кейсы по спеке sla-budgets-1 (6 Requirements / 18 Scenarios) — test-model/checklists/, test-model/new/; TC-<домен>-NNN, трассировка FR/NFR в каждой CHK-строке (rule 6)
+    - id: qa-review
+      run: pi:qa-case-reviewer
+      task: ревью кейсов (оси G8), цикл до одобрить → test-model/approved/sla-budgets-1/
+    - id: qa-auto
+      run: pi:qa-automation
+      task: автотесты по approved-кейсам (TC-трассировка; существующие tests/unit/test_sla_* сверить с кейсами, дотянуть покрытие)
+    - id: qa-gate
+      run: gate:python3 -m pytest tests/unit -q
+    - id: regress-final
+      run: pi:regress-runner
+      task: flowctl regress --change sla-budgets-1 --final --timeout 1800 (артефакт test-model/regress/sla-budgets-1/regress-final.md)
     - id: pm-accept
       run: hermes:pm
 ```
