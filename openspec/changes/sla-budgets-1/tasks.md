@@ -19,7 +19,7 @@
       Критерий: `python3 -m pytest
       tests/unit/test_sla_budgets_schema.py -q` зеленый.
       Трассировка: FR-1, FR-2, FR-3; R1, R2.
-- [ ] 1.2 [code][tests] Шаблон `templates/sla.budgets.template.json` — структура
+- [x] 1.2 [code][tests] Шаблон `templates/sla.budgets.template.json` — структура
       схемы с `target: null` (design D3, чисел в фабрике нет); примеры бюджетов в
       шаблоне соблюдают матрицу D2 (tier=probe — только availability/latency, M-3);
       пояснения матрицы — в гайде 4.1, не служебными ключами в JSON (strict);
@@ -58,7 +58,7 @@
       Тесты `tests/unit/test_sla_prober.py`: пробы на локальном http.server/socket и
       инъекцией probe-функций, оконные агрегаты, exit-коды. Критерий: pytest зеленый.
       Трассировка: FR-5; NFR-1. Зависимость: после 1.1.
-- [ ] 2.1 [P] [code][tests] Гейты в `scripts/flow_check.py` (design D6/D7):
+- [x] 2.1 [P] [code][tests] Гейты в `scripts/flow_check.py` (design D6/D7):
       SLA_BUDGETS_INVALID (валидатор + проверка контекста репо: бюджет tier=loadtest
       без файла `tests/**` с `loadtest` в имени → FLOW-ERROR, M-2),
       SLA_SECTION_MISSING (word-boundary пересечение impact.md ×
@@ -124,7 +124,7 @@
       (фикстура re-run, M-4). Критерий: pytest зеленый;
       factory_init --help показывает --with-sla.
       Трассировка: FR-4; R3. Зависимость: после 1.2/1.3 (файлы существуют).
-- [ ] 4.1 [docs] Док-волна: `docs/guides/sla-budgets.md` — как завести числа
+- [x] 4.1 [docs] Док-волна: `docs/guides/sla-budgets.md` — как завести числа
       (от Заказчика через БА, в ops/sla/budgets.json), tier-модель и матрица,
       запуск prober (`run`/`report`, крон-пример, exit-коды для алертов), формат
       блока `## SLA` в design.md и строки `SLA:` в architecture-ревью; README фабрики:
@@ -132,7 +132,7 @@
       (`sla_budgets.py`, `sla_prober.py`). Критерий: гайд существует, ссылки из README
       открываются (пути точны), команды гайда совпадают с CLI 1.3.
       Трассировка: FR-4, FR-5; R3. Зависимость: после 2.1/3.1 (коды и CLI стабильны).
-- [ ] 4.2 [P] [docs] Актуализация `factory-map.html` после impl (ревью m-1):
+- [x] 4.2 [P] [docs] Актуализация `factory-map.html` после impl (ревью m-1):
       панель «Машина ворот (scripts/)» — добавить `sla_budgets.py`, `sla_prober.py`
       и коды SLA_BUDGETS_INVALID/SLA_SECTION_MISSING/SLA_REVIEW_MISSING (по
       `docs/CHANGELOG-gates.md`), обновить счетчик скриптов (36 → факт после 2.1/3.1).
@@ -141,13 +141,13 @@
       Критерий: панель ворот и счетчик соответствуют фактическому состоянию репо.
       Трассировка: — (док-сопровождение, новой функциональности не вводит).
       Зависимость: после 2.1 и 3.1; параллельно 4.1 (файлы не пересекаются).
-- [ ] 5.1 [tests] Калибровка и регресс: `python3 scripts/flow_check.py .` на фабрике;
+- [x] 5.1 [tests] Калибровка и регресс: `python3 scripts/flow_check.py .` на фабрике;
       flow_check на клонах реальных репо без budgets.json — SLA-гейты молчат
       (NFR-4, калибровка ложных срабатываний, design D9); полный
       `python3 -m pytest tests/unit -q`; `python3 scripts/ci_local.py`.
       Критерий: все четыре прогона зеленые, вывод в отчете стадии.
       Трассировка: FR-9; NFR-4. Зависимость: после 2.1–4.1.
-- [ ] 6.1 [docs] Ревью до approve (arch-review стадии манифеста; строка `SLA:` в
+- [x] 6.1 [docs] Ревью до approve (arch-review стадии манифеста; строка `SLA:` в
       architecture-ревью — dogfood R6); архивация change (дельты в
       openspec/specs/{artifacts,deterministic-flow}, пакет → changes/archive/).
 
