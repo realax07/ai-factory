@@ -156,3 +156,4 @@ CLI оркестратора (`flowctl`):
 | `PUSH_POLICY` | push не в свою ветку pipeline/… |
 | `PM_PUSH_POLICY` | push ПМ в продуктовый репо без интеграции (маркер `[integrate]`/`[pipeline]` или влитый HEAD) |
 | `MODEL_ENFORCE` | боевая роль (SA, архитектор, DEV, BA) делегацией Hermes, а не раннером (п.17) |
+- sla-budgets-1: гейты SLA_BUDGETS_INVALID / SLA_SECTION_MISSING / SLA_REVIEW_MISSING (flow_check; budget-schema sla-budgets/1, validation-tier модель)
