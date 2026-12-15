@@ -1,58 +1,17 @@
 # Regress sla-budgets-1 — regress-final.md
 
 - change: sla-budgets-1
-- date: 2026-12-15T13:02:33+00:00
-- commit: c0ccfd154244291c409edef020f4505c71141e54
+- date: 2026-12-15T19:14:50+00:00
+- commit: 6ccc1964bf1846e3e0eee0f70898688d55739765
 - worktree: /home/openclaw/ai-factory-worktrees/pipeline-sla-budgets-1-90a9d05a
 - verdict: PASS
 - tier: domain (эшелон 1: доменный regress)
-- duration: 242.0s
+- duration: 257.3s
 - diff source: git diff main...HEAD
 - domain map: default (карта test-model/regress-domains.json не задана)
-- changed files: 42
-- changed files: 42
-  - .gitignore
-  - SESSION.md
-  - code-reviews/sla-budgets-1/review-001-impl.md
-  - code-reviews/sla-budgets-1/review-003-impl.md
-  - code-reviews/sla-budgets-1/review-mapping.json
-  - docs/guides/sla-budgets.md
-  - factory-map.html
-  - openspec/changes/sla-budgets-1/tasks.md
-  - test-model/approved/sla-budgets-1/TC-SLA-001.md
-  - test-model/approved/sla-budgets-1/TC-SLA-002.md
-  - test-model/approved/sla-budgets-1/TC-SLA-003.md
-  - test-model/approved/sla-budgets-1/TC-SLA-004.md
-  - test-model/approved/sla-budgets-1/TC-SLA-005.md
-  - test-model/approved/sla-budgets-1/TC-SLA-006.md
-  - test-model/approved/sla-budgets-1/TC-SLA-007.md
-  - test-model/approved/sla-budgets-1/TC-SLA-008.md
-  - test-model/approved/sla-budgets-1/TC-SLA-009.md
-  - test-model/approved/sla-budgets-1/TC-SLA-010.md
-  - test-model/approved/sla-budgets-1/TC-SLA-011.md
-  - test-model/approved/sla-budgets-1/TC-SLA-012.md
-  - test-model/approved/sla-budgets-1/TC-SLA-013.md
-  - test-model/approved/sla-budgets-1/TC-SLA-014.md
-  - test-model/approved/sla-budgets-1/TC-SLA-015.md
-  - test-model/approved/sla-budgets-1/TC-SLA-016.md
-  - test-model/approved/sla-budgets-1/TC-SLA-017.md
-  - test-model/approved/sla-budgets-1/TC-SLA-018.md
-  - test-model/approved/sla-budgets-1/TC-SLA-019.md
-  - test-model/approved/sla-budgets-1/TC-SLA-020.md
-  - test-model/approved/sla-budgets-1/TC-SLA-021.md
-  - test-model/approved/sla-budgets-1/TC-SLA-022.md
-  - test-model/approved/sla-budgets-1/TC-SLA-023.md
-  - test-model/approved/sla-budgets-1/TC-SLA-024.md
-  - test-model/approved/sla-budgets-1/TC-SLA-025.md
-  - test-model/approved/sla-budgets-1/TC-SLA-026.md
-  - test-model/approved/sla-budgets-1/TC-SLA-027.md
-  - test-model/approved/sla-budgets-1/TC-SLA-028.md
-  - test-model/approved/sla-budgets-1/TC-SLA-029.md
-  - test-model/regress/sla-budgets-1/regress-final.md
-  - test-model/reviews/sla-budgets-1/review-002-architecture.md
-  - test-model/reviews/sla-budgets-1/review-003-qa-cases.md
+- changed files: 1
+- changed files: 1
   - test-model/reviews/sla-budgets-1/review-004-qa-cases.md
-  - test-model/reviews/sla-budgets-1/review-004-qa-cases.md.provenance.json
 - suites: tests
 - pytest exit code: 0
 
@@ -82,5 +41,5 @@
 ........................................................................ [ 94%]
 ........................................................................ [ 99%]
 ............                                                             [100%]
-1596 passed in 240.67s (0:04:00)
+1596 passed in 249.00s (0:04:08)
 ```
