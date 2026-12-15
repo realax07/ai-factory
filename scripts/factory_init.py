@@ -6,7 +6,7 @@
 
 Usage:
   python3 ~/ai-factory/scripts/factory_init.py --target /path/to/repo --name "My Project"
-      [--force] [--skip-plugin] [--skip-crons]
+      [--force] [--skip-plugin] [--skip-crons] [--with-sla]
 
 Что устанавливается (списки — COPY_FILES, FLOW_CONTROL_FILES, SKILL_DIRS,
 MKDIRS ниже; они и есть источник правды):
@@ -30,7 +30,14 @@ MKDIRS ниже; они и есть источник правды):
   - тесты (J66): smoke tests/unit/test_smoke.py (TC-BOOTSTRAP-001 + as-is
     база test-model/regression/_bootstrap) и режим раскладки
     test-model/test-layout.json — strict, если тестов вне раскладки нет,
-    иначе warn; существующий файл режима не трогается никогда.
+    иначе warn; существующий файл режима не трогается никогда;
+  - --with-sla (design D3, M-4): каркас SLA — шаблон
+    templates/sla.budgets.template.json → <target>/ops/sla/budgets.json
+    (target=null: SLA-гейты красны до заведения чисел Заказчиком — это
+    механизм гарантии «SLA учтен»; существующий budgets.json проекта не
+    перезаписывается никогда, включая --force) + валидатор
+    scripts/sla_budgets.py и prober scripts/sla_prober.py (повторный прогон
+    обновляет их как код фабрики, без --force существующие не трогаются).
 
 Машина, не проект (только если есть каталог Hermes — HERMES_HOME):
   - плагин flow-enforcer (J43) в <HERMES_HOME>/plugins/ + строка в
@@ -484,6 +491,48 @@ def install_impact_template(target: Path, force: bool = False) -> None:
     print(f"  {IMPACT_TEMPLATE_REL} создан (шаблон impact-карты СА, J58)")
 
 
+SLA_TEMPLATE_REL = "templates/sla.budgets.template.json"
+SLA_BUDGETS_REL = "ops/sla/budgets.json"
+SLA_FILES = ("scripts/sla_budgets.py", "scripts/sla_prober.py")
+
+
+def install_sla(target: Path, force: bool = False) -> bool:
+    """--with-sla: каркас SLA (design D3, M-4). False — шаблон фабрики
+    отсутствует (файл ставит владелец templates/, init не чинит молча).
+
+    - scripts/sla_budgets.py, scripts/sla_prober.py — в общий перечень
+      устанавливаемых файлов каркаса: обновляются при повторном прогоне
+      (--force), без force существующие не трогаются — как COPY_FILES;
+    - ops/sla/budgets.json — из шаблона с target=null: числа Заказчика —
+      данные проекта, НЕ каркас фабрики: файл НЕ перезаписывается никогда
+      (включая --force); SLA-гейты на нем красны до заведения чисел или
+      удаления файла (design D3) — это механизм гарантии «SLA учтен».
+    """
+    template = FACTORY / SLA_TEMPLATE_REL
+    if not template.is_file():
+        print(f"  FACTORY-INIT ERROR: шаблон {SLA_TEMPLATE_REL} отсутствует в "
+              "фабрике — --with-sla пропущен (поставь файл, design D3)")
+        return False
+    for rel in SLA_FILES:
+        src, dst = FACTORY / rel, target / rel
+        if dst.exists() and not force:
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        print(f"  {rel} {'обновлен' if force else 'установлен'} (--with-sla)")
+    dst = target / SLA_BUDGETS_REL
+    if dst.is_file():
+        print(f"  FACTORY-INIT WARNING: {SLA_BUDGETS_REL} уже существует — "
+              "НЕ перезаписан (числа Заказчика — данные проекта; актуальность "
+              "подскажет flow_check, M-4)")
+        return True
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(template, dst)
+    print(f"  {SLA_BUDGETS_REL} создан из шаблона (target=null: SLA-гейты "
+          "красны до заведения чисел Заказчиком — design D3)")
+    return True
+
+
 TEST_LAYOUT_REL = _fc.TEST_LAYOUT_REL
 
 
@@ -568,6 +617,9 @@ def main() -> int:
                     help="не устанавливать плагин flow-enforcer в ~/.hermes/plugins")
     ap.add_argument("--skip-crons", action="store_true",
                     help="не ставить/не обновлять обертки-делегаты кронов в ~/.hermes/scripts")
+    ap.add_argument("--with-sla", action="store_true",
+                    help="установить каркас SLA: шаблон → ops/sla/budgets.json "
+                         "(target=null) + валидатор и prober (design D3)")
     args = ap.parse_args()
 
     target = Path(args.target).resolve()
@@ -653,6 +705,12 @@ def main() -> int:
 
     # 3a-4. Шаблон impact-карты СА (J58): templates/impact.template.md
     install_impact_template(target, force=args.force)
+
+    # 3a-5. Каркас SLA (--with-sla, design D3/M-4): шаблон budgets.json +
+    # валидатор и prober. Без флага SLA-файлы не ставятся (спека artifacts,
+    # factory_init --with-sla).
+    if args.with_sla:
+        install_sla(target, force=args.force)
 
     # 3b. tests/test_smoke.py + as-is база regression/_bootstrap (контракт 6:
     # smoke — as-is база пустого проекта, TC-BOOTSTRAP-001)
