@@ -1,0 +1,22 @@
+{
+  "schema": "sla-budgets/1",
+  "services": [
+    {
+      "id": "api",
+      "probe": {
+        "type": "http",
+        "url": "https://api.example.invalid/health",
+        "timeout_s": 2
+      },
+      "budgets": [
+        { "metric": "availability", "target": null, "tier": "probe" },
+        { "metric": "latency_p99_ms", "target": null, "tier": "probe" },
+        { "metric": "backup_rpo_h", "target": null, "tier": "drill" }
+      ],
+      "alerts": {
+        "consecutive_failures": 3,
+        "channel": "telegram:main"
+      }
+    }
+  ]
+}
