@@ -1585,12 +1585,15 @@ def gate_abandon(gate: dict, reason: str) -> None:
 
 def commit_stage(worktree: Path, message: str) -> str | None:
     """Коммит принятой стадии в ветку пакета; нечего коммитить → None."""
-    excludes = [f":(exclude){p}" for p in COMMIT_EXCLUDE]
-    add = subprocess.run(["git", "-C", str(worktree), "add", "-A", "--", ".",
-                          *excludes], capture_output=True, text=True)
+    # Plain add: :(exclude) по gitignored пути (SESSION.md) дает exit 1
+    # (git 2.43) — gitignore глотает его сам; подстраховка — unstage после.
+    add = subprocess.run(["git", "-C", str(worktree), "add", "-A", "--", "."],
+                         capture_output=True, text=True)
     if add.returncode != 0:
         raise RunnerStop(f"git add стадии не выполнен: "
                          f"{add.stderr.strip() or add.stdout.strip()}")
+    subprocess.run(["git", "-C", str(worktree), "reset", "-q", "--", "SESSION.md"],
+                   capture_output=True, text=True)
     if subprocess.run(["git", "-C", str(worktree), "diff", "--cached",
                        "--quiet"]).returncode == 0:
         return None
