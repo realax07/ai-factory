@@ -213,7 +213,7 @@ pre.tree .c{color:var(--ink-3)}
     <div class="panel stat"><div class="v">22</div><div class="k">роли в реестре <code>agents/roles.json</code></div></div>
     <div class="panel stat"><div class="v">15</div><div class="k">Pi роль-паков: 14 конвейерных + аудитор</div></div>
     <div class="panel stat"><div class="v">5</div><div class="k">флоу: фича, багфикс, хотфикс, обслуживание, экспресс</div></div>
-    <div class="panel stat"><div class="v">36</div><div class="k">скриптов в <code>scripts/</code> (+ 3 исполнителя)</div></div>
+    <div class="panel stat"><div class="v">38</div><div class="k">скриптов в <code>scripts/</code> (+ 3 исполнителя)</div></div>
   </div>
 
   <h2>Архитектура одним взглядом</h2>
@@ -988,6 +988,7 @@ pre.tree .c{color:var(--ink-3)}
       <tr><td><code>flow_preflight</code></td><td>advisory</td><td>Дешёвые чеки до dev-цикла: static_v, свежесть regress, тело PR</td></tr>
       <tr><td><code>flow_mode</code></td><td>config</td><td><code>set enforcing|shadow --by customer</code> → <code>flow_mode.json</code></td></tr>
       <tr><td><code>delegate_gate</code></td><td>enforcing</td><td>Обёртка start (prepare+run) / finish / status для ручных делегаций</td></tr>
+      <tr><td><code>sla_budgets</code></td><td>enforcing</td><td>Валидатор схемы <code>sla-budgets/1</code> (validation-tier модель: probe/ci-smoke/drill/loadtest/declared; probe — только availability/latency; без target — отказ) — вход гейтов <code>SLA_BUDGETS_INVALID</code></td></tr>
       <tr><td><code>gates_stats</code></td><td>detect</td><td><code>flowctl gates-stats</code>: срабатывания гейтов и кодов для квартального пересмотра (J65.9)</td></tr>
       <tr><td><code>gen_role_docs</code></td><td>manual</td><td>Генерирует таблицы зон и оглавление паков из roles.json (<code>--check</code> в тестах)</td></tr>
     </tbody>

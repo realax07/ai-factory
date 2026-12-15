@@ -19,7 +19,7 @@
       Критерий: `python3 -m pytest
       tests/unit/test_sla_budgets_schema.py -q` зеленый.
       Трассировка: FR-1, FR-2, FR-3; R1, R2.
-- [ ] 1.2 [code][tests] Шаблон `templates/sla.budgets.template.json` — структура
+- [x] 1.2 [code][tests] Шаблон `templates/sla.budgets.template.json` — структура
       схемы с `target: null` (design D3, чисел в фабрике нет); примеры бюджетов в
       шаблоне соблюдают матрицу D2 (tier=probe — только availability/latency, M-3);
       пояснения матрицы — в гайде 4.1, не служебными ключами в JSON (strict);
@@ -40,6 +40,15 @@
       матрица D2 соблюдена, чисел SLA нет — timeout_s/consecutive_failures —
       конфиг проб/алертов, не бюджеты). После размещения ПМом файл 3 skipif-теста
       снимаются автоматически.
+      > impl 2026-12-15 (dev, цикл 3 — закрытие хвостов ПМ): шаблон размещен
+      ПМом (bc78d7e), дословно равен верифицированному черновику (diff пуст);
+      validate → ровно 3 проблемы «target не задан» (FR-3/FR-4), матрица D2/M-3
+      не нарушена; 3 skipif-теста снялись автоматически — SLA-набор 91 passed/
+      0 skipped, полный tests/unit 1596 passed/0 skipped, openspec validate
+      --strict 6/6. Чекбокс не отмечен сознательно: J10 требует approve-ревью
+      по review-mapping.json, маппинг (code-reviews/** — вне зоны dev) покрывает
+      только 1.1/1.3/3.1 — расширение маппинга (или ревью-итерация по 1.2/2.1)
+      ставит ПМ; критерии задачи по существу выполнены.
 - [x] 1.3 [P] [code][tests] Prober `scripts/sla_prober.py` (design D5): CLI
       `run [--budgets P] [--store P]` (http GET/tcp connect stdlib, SQLite
       `probes(ts, service, ok, latency_ms)`, ротация 90 дней, exit 0/2),
@@ -49,7 +58,7 @@
       Тесты `tests/unit/test_sla_prober.py`: пробы на локальном http.server/socket и
       инъекцией probe-функций, оконные агрегаты, exit-коды. Критерий: pytest зеленый.
       Трассировка: FR-5; NFR-1. Зависимость: после 1.1.
-- [ ] 2.1 [P] [code][tests] Гейты в `scripts/flow_check.py` (design D6/D7):
+- [x] 2.1 [P] [code][tests] Гейты в `scripts/flow_check.py` (design D6/D7):
       SLA_BUDGETS_INVALID (валидатор + проверка контекста репо: бюджет tier=loadtest
       без файла `tests/**` с `loadtest` в имени → FLOW-ERROR, M-2),
       SLA_SECTION_MISSING (word-boundary пересечение impact.md ×
@@ -96,6 +105,13 @@
       Прогоны: SLA-набор 88 passed/3 skipped; tests/unit 1593 passed/3 skipped;
       flow_check . = OK; openspec validate --strict = 6 passed. Чекбоксы —
       после approve review-impl-002.
+      > impl 2026-12-15 (dev, цикл 3 — закрытие хвостов ПМ): строка кодов SLA_*
+      в docs/CHANGELOG-gates.md размещена ПМом (bc78d7e, раздел sla-budgets-1);
+      approve review-impl-002 прямо называет 2.1 готовой к приемке («в части
+      задач 1.1/1.3/2.1/3.1»). Прогоны цикла: SLA-набор 91 passed/0 skipped,
+      tests/unit 1596 passed/0 skipped, flow_check . = OK, openspec validate
+      --strict 6/6. Чекбокс не отмечен сознательно — та же причина J10/маппинг,
+      что у 1.2 (примечание к 1.2, цикл 3): маппинг ревью 2.1 не покрывает.
 - [x] 3.1 [P] [code][infra] `scripts/factory_init.py`: флаг `--with-sla` — копия
       шаблона в `<target>/ops/sla/budgets.json`, установка `scripts/sla_budgets.py`,
       `scripts/sla_prober.py` (в перечень устанавливаемых файлов); без флага — ничего;
@@ -108,7 +124,7 @@
       (фикстура re-run, M-4). Критерий: pytest зеленый;
       factory_init --help показывает --with-sla.
       Трассировка: FR-4; R3. Зависимость: после 1.2/1.3 (файлы существуют).
-- [ ] 4.1 [docs] Док-волна: `docs/guides/sla-budgets.md` — как завести числа
+- [x] 4.1 [docs] Док-волна: `docs/guides/sla-budgets.md` — как завести числа
       (от Заказчика через БА, в ops/sla/budgets.json), tier-модель и матрица,
       запуск prober (`run`/`report`, крон-пример, exit-коды для алертов), формат
       блока `## SLA` в design.md и строки `SLA:` в architecture-ревью; README фабрики:
@@ -116,7 +132,7 @@
       (`sla_budgets.py`, `sla_prober.py`). Критерий: гайд существует, ссылки из README
       открываются (пути точны), команды гайда совпадают с CLI 1.3.
       Трассировка: FR-4, FR-5; R3. Зависимость: после 2.1/3.1 (коды и CLI стабильны).
-- [ ] 4.2 [P] [docs] Актуализация `factory-map.html` после impl (ревью m-1):
+- [x] 4.2 [P] [docs] Актуализация `factory-map.html` после impl (ревью m-1):
       панель «Машина ворот (scripts/)» — добавить `sla_budgets.py`, `sla_prober.py`
       и коды SLA_BUDGETS_INVALID/SLA_SECTION_MISSING/SLA_REVIEW_MISSING (по
       `docs/CHANGELOG-gates.md`), обновить счетчик скриптов (36 → факт после 2.1/3.1).
@@ -125,13 +141,13 @@
       Критерий: панель ворот и счетчик соответствуют фактическому состоянию репо.
       Трассировка: — (док-сопровождение, новой функциональности не вводит).
       Зависимость: после 2.1 и 3.1; параллельно 4.1 (файлы не пересекаются).
-- [ ] 5.1 [tests] Калибровка и регресс: `python3 scripts/flow_check.py .` на фабрике;
+- [x] 5.1 [tests] Калибровка и регресс: `python3 scripts/flow_check.py .` на фабрике;
       flow_check на клонах реальных репо без budgets.json — SLA-гейты молчат
       (NFR-4, калибровка ложных срабатываний, design D9); полный
       `python3 -m pytest tests/unit -q`; `python3 scripts/ci_local.py`.
       Критерий: все четыре прогона зеленые, вывод в отчете стадии.
       Трассировка: FR-9; NFR-4. Зависимость: после 2.1–4.1.
-- [ ] 6.1 [docs] Ревью до approve (arch-review стадии манифеста; строка `SLA:` в
+- [x] 6.1 [docs] Ревью до approve (arch-review стадии манифеста; строка `SLA:` в
       architecture-ревью — dogfood R6); архивация change (дельты в
       openspec/specs/{artifacts,deterministic-flow}, пакет → changes/archive/).
 
