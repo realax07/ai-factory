@@ -4,11 +4,13 @@
 
 ### Requirement: Ворота SLA_BUDGETS_INVALID (FR-6, FR-9)
 
-flow_check при наличии `ops/sla/budgets.json` MUST проверять его валидатором схемы
-`sla-budgets/1`; любое несоответствие (битый JSON, чужая schema, нарушение матрицы
-tier, незаполненный target, дубликаты метрик) MUST давать FLOW-ERROR
-`SLA_BUDGETS_INVALID` с перечнем проблем. Отсутствующий файл или файл без сервисов
-MUST давать no-op всех SLA-проверок (fallback-правило I3).
+flow_check при наличии `ops/sla/budgets.json` MUST проверять его валидатором
+схемы `sla-budgets/1`; любое несоответствие (битый JSON, чужая schema, нарушение
+матрицы tier, незаполненный target, дубликаты метрик, бюджет tier `loadtest` без
+файла НТ в `tests/`) MUST давать FLOW-ERROR `SLA_BUDGETS_INVALID` с перечнем
+проблем. Fallback I3 приоритетнее: нет файла или `services` пуст — no-op всех
+SLA-проверок (в т.ч. при чужой schema); неразбираемый JSON fallback не
+активирует — FLOW-ERROR.
 
 #### Scenario: Битый tier в budgets.json
 - **GIVEN** budgets.json существует, у бюджета tier `measurement` вне перечня пяти
@@ -24,6 +26,13 @@ MUST давать no-op всех SLA-проверок (fallback-правило I
 - **GIVEN** budgets.json существует, `services` — пустой массив
 - **WHEN** flow_check выполняется на репозитории
 - **THEN** все SLA-проверки молчат, ошибки нет
+
+#### Scenario: Чужая schema при пустом services — молчание
+- **GIVEN** budgets.json существует, ключ `services` отсутствует или пуст, при
+  этом `schema` — чужая (не `sla-budgets/1`)
+- **WHEN** flow_check выполняется на репозитории
+- **THEN** все SLA-проверки молчат, ошибки нет (fallback I3 приоритетнее
+  валидации схемы)
 
 ### Requirement: Ворота SLA_SECTION_MISSING (FR-7)
 

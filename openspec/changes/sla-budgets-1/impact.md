@@ -13,7 +13,9 @@
 - `scripts/sla_prober.py` — НОВЫЙ (CLI run/report, SQLite-хранилище);
 - `scripts/factory_init.py` — шаг `--with-sla`, пополнение COPY_FILES;
 - `templates/sla.budgets.template.json` — НОВЫЙ;
-- `docs/guides/sla-budgets.md`, `docs/CHANGELOG-gates.md`, `README.md` — док-волна.
+- `docs/guides/sla-budgets.md`, `docs/CHANGELOG-gates.md`, `README.md` — док-волна;
+- `factory-map.html` — актуализация панели «Машина ворот (scripts/)» и счетчика
+  скриптов после impl (задача 4.2, ревью m-1).
 
 Проекты на конвейере кодом не затрагиваются: гейты у них no-op до заведения
 `ops/sla/budgets.json` (fallback, design D7).
@@ -47,9 +49,11 @@ retention 90 дней).
 ## Тесты
 
 - Новые unit-тесты (tests/unit, без TC-кейсов — правило 6): `test_sla_budgets_schema.py`
-  (схема/матрица/target), `test_sla_prober.py` (run/report на локальном сокете и
-  инъекции проб), `test_sla_gates.py` (негативные фикстуры плана на fixture-репо в
-  tmp_path), `test_sla_factory_init.py` (--with-sla).
+  (схема/матрица/target, fixture tier=probe на throughput — M-3),
+  `test_sla_prober.py` (run/report/ротация на локальном сокете и
+  инъекции проб), `test_sla_gates.py` (негативные фикстуры плана + loadtest-файл
+  и fallback-приоритет на fixture-репо в tmp_path), `test_sla_factory_init.py`
+  (--with-sla, fixture повторного прогона без перезаписи чисел — M-4).
 - Регресс-домены: полный `pytest tests/unit -q` (654+ тестов — совместимость ворот,
   NFR-4), `python3 scripts/ci_local.py`, flow_check на клонах реальных репо до
   негативных фикстур (калибровка, design D9).

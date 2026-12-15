@@ -37,10 +37,14 @@ ID бюджета:  "<service_id>/<metric>"   # метрика уникальн�
 ```
 
 Матрица tier (D2): availability→probe; backup_rpo_h→drill; latency_p95_ms,
-latency_p99_ms→probe|ci-smoke|loadtest; throughput/queue_ready_p95_s/rto_min —
-без ограничений. target-словари: availability {percent>0,≤100, window_days int>0};
+latency_p99_ms→probe|ci-smoke|loadtest; tier=probe — только availability/latency_*
+(M-3); throughput/queue_ready_p95_s/rto_min — любой tier, кроме probe.
+target-словари: availability {percent>0,≤100, window_days int>0};
 latency_* {ms>0}; throughput {rps>0}; queue_ready_p95_s {seconds>0};
 backup_rpo_h {hours>0}; rto_min {minutes>0} (интерпретация СА, ОВ-2).
+Граница компонента: валидатор — чисто data-level, файлы репо (tests/**,
+loadtest-сценарии) не видит; проверку tier=loadtest выполняет гейт
+SLA_BUDGETS_INVALID (§3.4, M-2).
 
 ### 3.2 CLI sla_prober.py
 
@@ -72,11 +76,14 @@ CREATE TABLE IF NOT EXISTS при первом run; retention 90 дней DELETE
 
 Проводка в `check()`, секция рядом с существующими структурными правилами; активные
 пакеты = `openspec/changes/*` кроме `archive/`, `_*`. Общий контекст: файл budgets
-отсутствует или `services` пуст → no-op.
+отсутствует или `services` пуст/отсутствует (в разобранном JSON) → no-op всех
+SLA-правил; fallback приоритетнее валидации — чужая schema/прочие несоответствия
+при пустом services молчат (m-2), неразбираемый JSON fallback не активирует
+(FLOW-ERROR).
 
 | Код | Условие | Реакция |
 |---|---|---|
-| SLA_BUDGETS_INVALID | файл есть, `validate()` вернул проблемы | FLOW-ERROR, до 5 проблем в сообщении |
+| SLA_BUDGETS_INVALID | файл есть, `validate()` вернул проблемы, ИЛИ бюджет tier=`loadtest` без файла `tests/**` с `loadtest` в имени (проверка репо у гейта, M-2) | FLOW-ERROR, до 5 проблем в сообщении |
 | SLA_SECTION_MISSING | пересечение impact×budgets ≠ ∅ И (нет блока `## SLA` ИЛИ нет ID/статуса затронутых бюджетов ИЛИ «конфликт» без правки budgets.json в диффе) | FLOW-ERROR с перечнем недостающего |
 | SLA_REVIEW_MISSING | SLA-условие И актуальное review-NNN-architecture.md есть И нет `SLA: проверено\|n/a\|конфликт — …` | FLOW-ERROR |
 
@@ -92,7 +99,10 @@ docs/CHANGELOG-gates.md (задача 2.1).
   factory_paths в flow_check).
 - factory_init: `--with-sla` → copy template → `<target>/ops/sla/budgets.json`;
   `scripts/sla_budgets.py`, `scripts/sla_prober.py` → в перечень устанавливаемых
-  файлов (COPY_FILES-механика существующая). Без флага — нет.
+  файлов (COPY_FILES-механика существующая). Без флага — нет. Повторный прогон
+  (включая `--force`) не перезаписывает существующий budgets.json: файл есть →
+  skip с предупреждением (числа — данные Заказчика, M-4); устанавливаемые скрипты
+  обновляются.
 - Тесты: tests/unit/test_sla_budgets_schema.py, test_sla_prober.py,
   test_sla_gates.py, test_sla_factory_init.py (unit-раскладка, TC не требуются).
 
@@ -111,10 +121,10 @@ docs/CHANGELOG-gates.md (задача 2.1).
 | Источник | Requirement (дельта) | Задача |
 |---|---|---|
 | FR-1 (артефакт, ID, strict) | artifacts: «SLA-бюджеты проекта как машинный артефакт» | 1.1 |
-| FR-2 (tier-матрица, loadtest-файл) | artifacts: «Модель доказательных уровней бюджета» | 1.1, 2.1 |
+| FR-2 (tier-матрица, loadtest-файл) | artifacts: «Модель доказательных уровней бюджета» (loadtest-файл — через гейт SLA_BUDGETS_INVALID, M-2) | 1.1, 2.1 |
 | FR-3 (без дефолтных чисел) | artifacts: «SLA-бюджеты…» (Scenario «Бюджет без target») | 1.1 |
-| FR-4 (шаблон + factory_init) | artifacts: «Шаблон SLA-бюджетов и установка каркаса» | 1.2, 3.1 |
-| FR-5 (prober run/report) | artifacts (косвенно: probe схемы) + sdd §3.2 | 1.3 |
+| FR-4 (шаблон + factory_init, без перезаписи чисел M-4) | artifacts: «Шаблон SLA-бюджетов и установка каркаса» (Scenario повторного прогона) | 1.2, 3.1 |
+| FR-5 (prober run/report, ротация 90d, exit 0/1/2) | artifacts: «Prober: сбор проб и отчетность» | 1.3 |
 | FR-6 (SLA_BUDGETS_INVALID) | deterministic-flow: «Ворота SLA_BUDGETS_INVALID» | 2.1 |
 | FR-7 (SLA_SECTION_MISSING) | deterministic-flow: «Ворота SLA_SECTION_MISSING» | 2.1 |
 | FR-8 (SLA_REVIEW_MISSING) | deterministic-flow: «Ворота SLA_REVIEW_MISSING» | 2.1 |
