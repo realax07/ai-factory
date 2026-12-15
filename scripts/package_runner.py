@@ -1395,6 +1395,9 @@ def gate_begin(manifest: dict, stage: dict, repo: Path, worktree: Path,
             "--correlation-id", cid, *common]
     for zone in stage["zones"]:
         argv += ["--path", zone]
+    # J3: субъект стадийного коммита всегда несет [pipeline] (commit_stage) —
+    # прокидываем флаг, иначе check_chore_task DENY на защищенных путях.
+    argv += ["--pipeline-marker"]
     if stage.get("task_id"):
         argv += ["--task", stage["task_id"]]
     if stage.get("approval_ref"):
