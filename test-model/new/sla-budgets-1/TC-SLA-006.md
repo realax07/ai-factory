@@ -22,7 +22,7 @@
 ## Ожидаемый результат
 
 - Шаг 2: команда завершается с кодом 0 (assert пройден); в списке проблем есть строка вида
-  `services[0].budgets[0]: метрика throughput не сочетается с tier probe (матрица design D2: допустимо ci-smoke, loadtest)` —
+  `services[0].budgets[0]: метрика throughput не сочетается с tier probe (матрица design D2: допустимо ci-smoke, drill, loadtest, declared)` —
   файл невалиден: http/tcp-проба не измеряет throughput, бюджет остался бы навсегда без доказательства.
 - Шаг 3: присутствует строка вида `services[0]: нет probe — сервис с бюджетом tier=probe обязан нести probe (design D1)`.
 

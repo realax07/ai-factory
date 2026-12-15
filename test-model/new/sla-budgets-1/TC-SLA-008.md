@@ -21,8 +21,11 @@
 
 ## Ожидаемый результат
 
-- Шаг 2: установка завершается без ошибок; в stdout есть строка вида
-  `ops/sla/budgets.json создан из шаблона (target=null: ...)`.
+- Шаг 2: установка завершает SLA-шаги (budgets.json создан, валидатор и prober установлены);
+  завершение процесса — с предупреждением post-init flow_check (`FACTORY-INIT ЗАВЕРШЕН
+  С ПРЕДУПРЕЖДЕНИЯМИ`, exit=1: post-init flow_check красный по target=null — design D3,
+  красные гейты до заведения чисел, штатно; автоматизатору — не assert exit==0); в stdout
+  есть строка вида `ops/sla/budgets.json создан из шаблона (target=null: ...)`.
 - Шаг 3: `diff_exit=0` — `<target>/ops/sla/budgets.json` равен шаблону (target = null, чисел SLA нет).
 - Шаг 4: вывод `OK` — `sla_budgets.py` и `sla_prober.py` присутствуют в `scripts/` проекта.
 
