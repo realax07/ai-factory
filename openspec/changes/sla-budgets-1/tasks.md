@@ -40,6 +40,15 @@
       матрица D2 соблюдена, чисел SLA нет — timeout_s/consecutive_failures —
       конфиг проб/алертов, не бюджеты). После размещения ПМом файл 3 skipif-теста
       снимаются автоматически.
+      > impl 2026-12-15 (dev, цикл 3 — закрытие хвостов ПМ): шаблон размещен
+      ПМом (bc78d7e), дословно равен верифицированному черновику (diff пуст);
+      validate → ровно 3 проблемы «target не задан» (FR-3/FR-4), матрица D2/M-3
+      не нарушена; 3 skipif-теста снялись автоматически — SLA-набор 91 passed/
+      0 skipped, полный tests/unit 1596 passed/0 skipped, openspec validate
+      --strict 6/6. Чекбокс не отмечен сознательно: J10 требует approve-ревью
+      по review-mapping.json, маппинг (code-reviews/** — вне зоны dev) покрывает
+      только 1.1/1.3/3.1 — расширение маппинга (или ревью-итерация по 1.2/2.1)
+      ставит ПМ; критерии задачи по существу выполнены.
 - [x] 1.3 [P] [code][tests] Prober `scripts/sla_prober.py` (design D5): CLI
       `run [--budgets P] [--store P]` (http GET/tcp connect stdlib, SQLite
       `probes(ts, service, ok, latency_ms)`, ротация 90 дней, exit 0/2),
@@ -96,6 +105,13 @@
       Прогоны: SLA-набор 88 passed/3 skipped; tests/unit 1593 passed/3 skipped;
       flow_check . = OK; openspec validate --strict = 6 passed. Чекбоксы —
       после approve review-impl-002.
+      > impl 2026-12-15 (dev, цикл 3 — закрытие хвостов ПМ): строка кодов SLA_*
+      в docs/CHANGELOG-gates.md размещена ПМом (bc78d7e, раздел sla-budgets-1);
+      approve review-impl-002 прямо называет 2.1 готовой к приемке («в части
+      задач 1.1/1.3/2.1/3.1»). Прогоны цикла: SLA-набор 91 passed/0 skipped,
+      tests/unit 1596 passed/0 skipped, flow_check . = OK, openspec validate
+      --strict 6/6. Чекбокс не отмечен сознательно — та же причина J10/маппинг,
+      что у 1.2 (примечание к 1.2, цикл 3): маппинг ревью 2.1 не покрывает.
 - [x] 3.1 [P] [code][infra] `scripts/factory_init.py`: флаг `--with-sla` — копия
       шаблона в `<target>/ops/sla/budgets.json`, установка `scripts/sla_budgets.py`,
       `scripts/sla_prober.py` (в перечень устанавливаемых файлов); без флага — ничего;
