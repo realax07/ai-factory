@@ -94,7 +94,8 @@ pipeline:
       task: ДОРАБОТКА по return review-003-qa-cases.md — файлы в test-model/new/sla-budgets-1/ (возвращены из approved решением ПМ): добавить TC-SLA-028 (чужая schema + непустой services → SLA_BUDGETS_INVALID), TC-SLA-029 (RPO вне матрицы), minors TC-002/006/008; объем 7 Requirements / 29 кейсов; CHK-трассировка rule 6
     - id: qa-review
       run: pi:qa-case-reviewer
-      task: ПОВТОРНОЕ ревью (итерация 004) по диф-границе review-003: TC-SLA-028/029 + minors → одобрить → перенос в test-model/approved/sla-budgets-1/ (зона ревьюера)
+      task: ПОВТОРНОЕ ревью (итерация 004) по диф-границе review-003 → одобрить → перенос в test-model/approved/sla-budgets-1/ (зона ревьюера).
+        Партия (>12, H3 — явный список): test-model/new/sla-budgets-1/TC-SLA-001.md … TC-SLA-029.md — 29 файлов, все TC-SLA-001…029 (см. каталог; доработаны 002/006/008, новые 028/029). Отчет ПМ: commit 24429d4, tests/unit 1596 passed, flow_check OK.
     - id: qa-auto
       run: pi:qa-automation
       task: автотесты по approved-кейсам (TC-трассировка; существующие tests/unit/test_sla_* сверить с кейсами, дотянуть покрытие)
@@ -132,3 +133,4 @@ SESSION.md
 hint: Use -f if you really want to add them.
 hint: Turn this message off by running
 hint: "git config advice.addIgnoredFile false")
+- 2026-12-15T12:45:50Z | stage qa-cases | pi:qa-case-author | STOP (ворота выхода: session_check check: SESSION_MD_MISSING (SESSION_MD_MISSING: /home/openclaw/ai-factory-worktrees/pipeline-sla-budgets-1-90a9d05a/SESSION.md отсутствует (маркер сессии, session_worktree.sh)))
